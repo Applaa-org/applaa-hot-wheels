@@ -1,0 +1,102 @@
+{
+  "game": {
+    "name": "Hot Wheels: Turbo Stunt Racers",
+    "type": "2D",
+    "description": "A physics-based 2D racing-stunt game inspired by Hot Wheels: Race Off. Features toy cars, loops, ramps, nitro boosts, and responsive controls for both mobile and desktop platforms.",
+    "genre": "racing",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "fullscreen": false
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": 980.0
+    },
+    "rendering": {
+      "anti_aliasing": true
+    }
+  },
+  "player": {
+    "car_types": [
+      "fire_car",
+      "shark_car", 
+      "dragon_car",
+      "turbo_racer",
+      "ice_car",
+      "police_boost"
+    ],
+    "max_speed": 600.0,
+    "acceleration": 300.0,
+    "nitro_boost": 800.0,
+    "health": 100.0
+  },
+  "gameplay": {
+    "controls": {
+      "desktop": {
+        "arrow_left": "tilt_back",
+        "arrow_right": "tilt_forward", 
+        "arrow_up": "accelerate",
+        "arrow_down": "brake",
+        "space": "nitro"
+      },
+      "mobile": {
+        "left_button": "tilt_back",
+        "right_button": "tilt_forward",
+        "accelerate_button": "accelerate",
+        "brake_button": "brake",
+        "nitro_button": "nitro"
+      }
+    },
+    "power_ups": [
+      "nitro_boost",
+      "shield",
+      "magnet",
+      "double_coins",
+      "super_jump",
+      "turbo_wheels"
+    ],
+    "track_elements": [
+      "loops",
+      "ramps",
+      "boost_pads",
+      "bouncy_bridges",
+      "moving_platforms",
+      "exploding_crates",
+      "gravity_drops"
+    ]
+  },
+  "ui": {
+    "theme": "toy_style",
+    "colors": {
+      "primary": "#ff8800",
+      "secondary": "#00aaff", 
+      "accent": "#ffaa00",
+      "background": "#1a1a2e"
+    },
+    "screens": [
+      "start_menu",
+      "level_select",
+      "garage",
+      "settings",
+      "game_hud",
+      "win_screen",
+      "fail_screen"
+    ]
+  },
+  "progression": {
+    "levels": 12,
+    "car_unlocks": true,
+    "upgrades": {
+      "speed": true,
+      "power": true,
+      "grip": true
+    },
+    "daily_missions": true,
+    "star_ratings": true
+  }
+}

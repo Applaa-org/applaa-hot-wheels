@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3 uid="uid://player_car_scene"]
+
+[ext_resource type="Script" path="res://scripts/Player.gd" id="1_player_script"]
+[ext_resource type="Script" path="res://scripts/CameraController.gd" id="2_camera_script"]
+
+[sub_resource type="RectangleShape2D" id="car_collision_shape"]
+size = Vector2(40, 20)
+
+[sub_resource type="CapsuleShape2D" id="shield_shape"]
+radius = 30.0
+height = 40.0
+
+[sub_resource type="CircleShape2D" id="magnet_shape"]
+radius = 150.0
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player_script")
+collision_layer = 2
+collision_mask = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 0, 0, 1)
+scale = Vector2(1.5, 1.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("car_collision_shape")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("2_camera_script")
+position_smoothing_enabled = true
+
+[node name="NitroFlame" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(1, 0.5, 0, 0.8)
+position = Vector2(-20, 0)
+scale = Vector2(0.8, 0.8)
+
+[node name="Shield" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(0, 1, 1, 0.3)
+scale = Vector2(2, 2)
+
+[node name="ShieldCollision" type="CollisionShape2D" parent="Shield"]
+shape = SubResource("shield_shape")
+disabled = true
+
+[node name="MagnetField" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(1, 0, 1, 0.2)
+scale = Vector2(4, 4)
+
+[node name="MagnetCollision" type="CollisionShape2D" parent="MagnetField"]
+shape = SubResource("magnet_shape")
+disabled = true
+
+[node name="EngineSound" type="AudioStreamPlayer2D" parent="."]
+
+[node name="NitroSound" type="AudioStreamPlayer2D" parent="."]

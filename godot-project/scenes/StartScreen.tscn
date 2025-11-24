@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3 uid="uid://start_screen_scene"]
+
+[ext_resource type="Script" path="res://scripts/StartScreen.gd" id="1_start_script"]
+
+[sub_resource type="Theme" id="button_theme"]
+
+[node name="StartScreen" type="Control"]
+script = ExtResource("1_start_script")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.1, 0.1, 0.2, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "TURBO STUNT MASTERS"
+horizontal_alignment = 1
+modulate = Color(1, 0.5, 0, 1)
+
+[node name="StartButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme = SubResource("button_theme")
+text = "START RACE"
+
+[node name="LevelSelectButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme = SubResource("button_theme")
+text = "LEVEL SELECT"
+
+[node name="GarageButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme = SubResource("button_theme")
+text = "GARAGE"
+
+[node name="SettingsButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme = SubResource("button_theme")
+text = "SETTINGS"
+
+[node name="ClickSound" type="AudioStreamPlayer" parent="."]

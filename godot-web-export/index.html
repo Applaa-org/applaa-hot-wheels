@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hot Wheels: Turbo Stunt Racers</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e
+ 50%, #ff8800 100%);
+            font-family: 'Arial Black', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 10px;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        #gameCanvas {
+            border: 3px solid #ff8800;
+            border-radius: 15px;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 50%, #7FFF00 100%);
+            box-shadow: 0 8px 32px rgba(255, 136, 0, 0.5);
+            display: block;
+            margin: 10px auto;
+            max-width: 100%;
+            max-height: 70vh;
+        }
+        h1 {
+            color: #ff8800;
+            margin-bottom: 5px;
+            font-size: clamp(24px, 5vw, 36px);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            animation: pulse 2s infinite;
+        }
+        .info {
+            color: #ffffff;
+            font-size: clamp(12px, 2vw, 16px);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        .controls {
+            margin-top: 10px;
+            color: #ffffff;
+            font-size: clamp(10px, 1.5vw, 14px);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .hud-item {
+            margin: 5px 0;
+            padding: 5px 10px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            border: 2px solid #ff8800;
+        }
+        .mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            gap: 10px;
+        }
+        .mobile-btn {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            border: 3px solid #ff8800;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #ff8800, #ff6b35);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .mobile-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .nitro-btn {
+            background: linear-gradient(145deg, #ff00ff, #ff00aa);
+        }
+        .brake-btn {
+            background: linear-gradient(145deg, #ff0000, #cc0000);
+        }
+        .accel-btn {
+            background: linear-gradient(145deg, #00ff00, #00cc00);
+        }
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: flex;
+            }
+            .controls {
+                display: none;
+            }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff8800 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .start-title {
+            font-size: clamp(32px, 8vw, 64px);
+            color: #ffffff;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        .start-btn {
+            padding: 15px 40px;
+            font-size: clamp(18px, 4vw, 28px);
+            background: linear-gradient(145deg, #ff8800, #ff6b35);
+            color: white;
+            border: 3px solid #ffffff;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+        }
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+        }
+        .start-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🏁 HOT WHEELS: TURBO STUNT RACERS 🏁</h1>
+        <div class="info">Physics-based toy car racing with loops, ramps, and nitro boosts!</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="hud">
+            <div class="hud-item">SPEED: <span id="speed">0</span> mph</div>
+            <div class="hud-item">NITRO: <span id="nitro">100</span>%</div>
+            <div class="hud-item">COINS: <span id="coins">0</span></div>
+            <div class="hud-item">DIST: <span id="distance">0</span>m</div>
+        </div>
+        
+        <div class="mobile-controls">
+            <button class="mobile-btn" id="tiltLeftBtn">←</button>
+            <button class="mobile-btn" id="tiltRightBtn">→</button>
+            <button class="mobile-btn accel-btn" id="accelBtn">↑</button>
+            <button class="mobile-btn brake-btn" id="brakeBtn">↓</button>
+            <button class="mobile-btn nitro-btn" id="nitroBtn">N</button>
+        </div>
+        
+        <div class="controls">
+            🎮 DESKTOP: Arrow Keys to move/tilt | SPACE for Nitro<br>
+            📱 MOBILE: Use on-screen buttons
+        </div>
+        
+        <div id="startScreen" class="start-screen">
+            <div class="start-title">🏁 HOT WHEELS 🏁</div>
+            <div class="start-title" style="font-size: clamp(20px, 5vw, 36px);">TURBO STUNT RACERS</div>
+            <button class="start-btn" id="startBtn">START RACING!</button>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const startBtn = document.getElementById('startBtn');
+        
+        // Responsive canvas sizing
+        function resizeCanvas() {
+            const maxWidth = window.innerWidth - 40;
+            const maxHeight = window.innerHeight - 200;
+            const aspectRatio = 4/3;
+            
+            let width = Math.min(maxWidth, 800);
+            let height = width / aspectRatio;
+            
+            if (height > maxHeight) {
+                height = maxHeight;
+                width = height * aspectRatio;
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Game state
+        let gameStarted = false;
+        let score = 0;
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        
+        // Player car (matching Player.gd)
+        let player = {
+            x: 100,
+            y: canvasHeight - 200,
+            width: 60,
+            height: 30,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 7.5,
+            jumpPower: -12,
+            onGround: false,
+            health: 100,
+            maxHealth: 100,
+            color: '#ff4444',
+            rotation: 0,
+            nitroAmount: 100,
+            coins: 0,
+            distance: 0,
+            isNitroActive: false,
+            shieldActive: false,
+            magnetActive: false,
+            doubleCoinsActive: false
+        };
+        
+        // Track elements (matching TrackManager.gd)
+        let platforms = [
+            {x: 0, y: canvasHeight - 50, width: canvasWidth, height: 50, color: '#333333', type: 'ground'},
+            {x: 200, y: canvasHeight - 150, width: 100, height: 20, color: '#666666', type: 'platform'},
+            {x: 350, y: canvasHeight - 250, width: 150, height: 20, color: '#666666', type: 'ramp'},
+            {x: 550, y: canvasHeight - 350, width: 100, height: 20, color: '#666666', type: 'platform'},
+            {x: 700, y: canvasHeight - 200, width: 200, height: 20, color: '#ff8800', type: 'boost_pad'},
+            {x: 950, y: canvasHeight - 400, width: 150, height: 20, color: '#666666', type: 'loop'},
+            {x: 1150, y: canvasHeight - 300, width: 100, height: 20, color: '#00ffff', type: 'bouncy'},
+            {x: 1300, y: canvasHeight - 450, width: 100, height: 20, color: '#666666', type: 'moving'}
+        ];
+        
+        // Collectibles
+        let coins = [];
+        let powerUps = [];
+        
+        // Generate coins
+        for (let i = 0; i < 20; i++) {
+            coins.push({
+                x: 150 + i * 80,
+                y: canvasHeight - 200 - Math.sin(i) * 100,
+                radius: 15,
+                collected: false,
+                value: 10
+            });
+        }
+        
+        // Generate power-ups
+        const powerUpTypes = ['nitro', 'shield', 'magnet', 'double_coins'];
+        for (let i = 0; i < 8; i++) {
+            powerUps.push({
+                x: 200 + i * 150,
+                y: canvasHeight - 300 - Math.random() * 200,
+                type: powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)],
+                radius: 20,
+                collected: false
+            });
+        }
+        
+        // Input handling
+        let keys = {};
+        let touchControls = {
+            tiltLeft: false,
+            tiltRight: false,
+            accelerate: false,
+            brake: false,
+            nitro: false
+        };
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ') e.preventDefault();
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        // Mobile controls
+        document.getElementById('tiltLeftBtn').addEventListener('touchstart', () => touchControls.tiltLeft = true);
+        document.getElementById('tiltLeftBtn').addEventListener('touchend', () => touchControls.tiltLeft = false);
+        document.getElementById('tiltRightBtn').addEventListener('touchstart', () => touchControls.tiltRight = true);
+        document.getElementById('tiltRightBtn').addEventListener('touchend', () => touchControls.tiltRight = false);
+        document.getElementById('accelBtn').addEventListener('touchstart', () => touchControls.accelerate = true);
+        document.getElementById('accelBtn').addEventListener('touchend', () => touchControls.accelerate = false);
+        document.getElementById('brakeBtn').addEventListener('touchstart', () => touchControls.brake = true);
+        document.getElementById('brakeBtn').addEventListener('touchend', () => touchControls.brake = false);
+        document.getElementById('nitroBtn').addEventListener('touchstart', () => touchControls.nitro = true);
+        document.getElementById('nitroBtn').addEventListener('touchend', () => touchControls.nitro = false);
+        
+        // Mouse controls for desktop testing
+        document.getElementById('tiltLeftBtn').addEventListener('mousedown', () => touchControls.tiltLeft = true);
+        document.getElementById('tiltLeftBtn').addEventListener('mouseup', () => touchControls.tiltLeft = false);
+        document.getElementById('tiltRightBtn').addEventListener('mousedown', () => touchControls.tiltRight = true);
+        document.getElementById('tiltRightBtn').addEventListener('mouseup', () => touchControls.tiltRight = false);
+        document.getElementById('accelBtn').addEventListener('mousedown', () => touchControls.accelerate = true);
+        document.getElementById('accelBtn').addEventListener('mouseup', () => touchControls.accelerate = false);
+        document.getElementById('brakeBtn').addEventListener('mousedown', () => touchControls.brake = true);
+        document.getElementById('brakeBtn').addEventListener('mouseup', () => touchControls.brake = false);
+        document.getElementById('nitroBtn').addEventListener('mousedown', () => touchControls.nitro = true);
+        document.getElementById('nitroBtn').addEventListener('mouseup', () => touchControls.nitro = false);
+        
+        // Start button
+        startBtn.addEventListener('click', () => {
+            gameStarted = true;
+            startScreen.style.display = 'none';
+        });
+        
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function checkCircleRectCollision(circle, rect) {
+            const distX = Math.abs(circle.x - rect.x - rect.width / 2);
+            const distY = Math.abs(circle.y - rect.y - rect.height / 2);
+            
+            if (distX > (rect.width / 2 + circle.radius)) return false;
+            if (distY > (rect.height / 2 + circle.radius)) return false;
+            
+            if (distX <= (rect.width / 2)) return true;
+            if (distY <= (rect.height / 2)) return true;
+            
+            const dx = distX - rect.width / 2;
+            const dy = distY - rect.height / 2;
+            return (dx * dx + dy * dy <= (circle.radius * circle.radius));
+        }
+        
+        function update() {
+            if (!gameStarted) return;
+            
+            // Handle input (both keyboard and touch)
+            const tiltLeft = keys['arrowleft'] || keys['a'] || touchControls.tiltLeft;
+            const tiltRight = keys['arrowright'] || keys['d'] || touchControls.tiltRight;
+            const accelerate = keys['arrowup'] || keys['w'] || touchControls.accelerate;
+            const brake = keys['arrowdown'] || keys['s'] || touchControls.brake;
+            const nitro = keys[' '] || touchControls.nitro;
+            
+            // Player movement (matching Player.gd physics)
+            if (accelerate) {
+                player.velocityX = Math.min(player.velocityX + player.speed * 0.3, player.speed * 2);
+            } else if (brake) {
+                player.velocityX = Math.max(player.velocityX - player.speed * 0.5, -player.speed);
+            } else {
+                player.velocityX *= 0.95; // Friction
+            }
+            
+            // Handle rotation/tilt
+            if (tiltLeft) {
+                player.rotation = Math.max(player.rotation - 0.1, -0.5);
+            } else if (tiltRight) {
+                player.rotation = Math.min(player.rotation + 0.1, 0.5);
+            } else {
+                player.rotation *= 0.9;
+            }
+            
+            // Handle nitro
+            if (nitro && player.nitroAmount > 0) {
+                player.isNitroActive = true;
+                player.nitroAmount = Math.max(0, player.nitroAmount - 2);
+                player.velocityX = Math.min(player.velocityX + player.speed * 0.5, player.speed * 3);
+            } else {
+                player.isNitroActive = false;
+                player.nitroAmount = Math.min(100, player.nitroAmount + 0.5);
+            }
+            
+            // Apply gravity
+            player.velocityY += 0.6;
+            
+            // Update position
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+            
+            // Update distance
+            player.distance += Math.abs(player.velocityX) * 0.1;
+            
+            // Platform collision
+            player.onGround = false;
+            for (let platform of platforms) {
+                if (checkCollision(player, platform)) {
+                    if (player.velocityY > 0 && player.y < platform.y) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.onGround = true;
+                        
+                        // Special platform effects
+                        if (platform.type === 'boost_pad') {
+                            player.velocityX = player.speed * 2.5;
+                            player.velocityY = -15;
+                        } else if (platform.type === 'bouncy') {
+                            player.velocityY = -20;
+                        } else if (platform.type === 'moving') {
+                            player.x += Math.sin(Date.now() * 0.002) * 2;
+                        }
+                    }
+                }
+            }
+            
+            // Keep player in bounds
+            if (player.x < 0) {
+                player.x = 0;
+                player.velocityX = 0;
+            }
+            if (player.x + player.width > canvasWidth) {
+                player.x = canvasWidth - player.width;
+                player.velocityX = 0;
+            }
+            if (player.y > canvasHeight) {
+                // Reset player
+                player.x = 100;
+                player.y = canvasHeight - 200;
+                player.velocityX = 0;
+                player.velocityY = 0;
+                player.health -= 20;
+            }
+            
+            // Coin collection
+            for (let coin of coins) {
+                if (!coin.collected && checkCircleRectCollision(coin, player)) {
+                    coin.collected = true;
+                    let coinValue = coin.value;
+                    if (player.doubleCoinsActive) coinValue *= 2;
+                    player.coins += coinValue;
+                }
+            }
+            
+            // Power-up collection
+            for (let powerUp of powerUps) {
+                if (!powerUp.collected && checkCircleRectCollision(powerUp, player)) {
+                    powerUp.collected = true;
+                    switch(powerUp.type) {
+                        case 'nitro':
+                            player.nitroAmount = 100;
+                            break;
+                        case 'shield':
+                            player.shieldActive = true;
+                            setTimeout(() => player.shieldActive = false, 5000);
+                            break;
+                        case 'magnet':
+                            player.magnetActive = true;
+                            setTimeout(() => player.magnetActive = false, 8000);
+                            break;
+                        case 'double_coins':
+                            player.doubleCoinsActive = true;
+                            setTimeout(() => player.doubleCoinsActive = false, 10000);
+                            break;
+                    }
+                }
+            }
+            
+            // Magnet effect
+            if (player.magnetActive) {
+                for (let coin of coins) {
+                    if (!coin.collected) {
+                        const dist = Math.hypot(coin.x - player.x, coin.y - player.y);
+                        if (dist < 150) {
+                            const angle = Math.atan2(player.y - coin.y, player.x - coin.x);
+                            coin.x += Math.cos(angle) * 5;
+                            coin.y += Math.sin(angle) * 5;
+                        }
+                    }
+                }
+            }
+            
+            // Update HUD
+            document.getElementById('speed').textContent = Math.abs(Math.round(player.velocityX * 20));
+            document.getElementById('nitro').textContent = Math.round(player.nitroAmount);
+            document.getElementById('coins').textContent = player.coins;
+            document.getElementById('distance').textContent = Math.round(player.distance);
+        }
+        
+        function render() {
+            // Clear canvas with gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(0.5, '#98D8C8');
+            gradient.addColorStop(1, '#7FFF00');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Draw platforms
+            for (let platform of platforms) {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Platform details
+                if (platform.type === 'boost_pad') {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.fillRect(platform.x + 10, platform.y - 5, platform.width - 20, 5);
+                } else if (platform.type === 'bouncy') {
+                    ctx.fillStyle = '#00ffff';
+                    ctx.fillRect(platform.x, platform.y, platform.width, 3);
+                }
+            }
+            
+            // Draw coins
+            for (let coin of coins) {
+                if (!coin.collected) {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.strokeStyle = '#ff8800';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Coin shine effect
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(coin.x - 5, coin.y - 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            // Draw power-ups
+            for (let powerUp of powerUps) {
+                if (!powerUp.collected) {
+                    const colors = {
+                        nitro: '#ff8800',
+                        shield: '#00ffff',
+                        magnet: '#ff00ff',
+                        double_coins: '#ffff00'
+                    };
+                    ctx.fillStyle = colors[powerUp.type];
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(powerUp.x, powerUp.y, powerUp.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Power-up icon
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '16px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const icons = {
+                        nitro: 'N',
+                        shield: 'S',
+                        magnet: 'M',
+                        double_coins: '2X'
+                    };
+                    ctx.fillText(icons[powerUp.type], powerUp.x, powerUp.y);
+                }
+            }
+            
+            // Draw player car
+            ctx.save();
+            ctx.translate(player.x + player.width/2, player.y + player.height/2);
+            ctx.rotate(player.rotation);
+            
+            // Car body
+            ctx.fillStyle = player.color;
+            ctx.fillRect(-player.width/2, -player.height/2, player.width, player.height);
+            
+            // Car details
+            ctx.fillStyle = '#333333';
+            ctx.fillRect(-player.width/2 + 5, -player.height/2 + 5, 10, 20); // Front window
+            ctx.fillRect(-player.width/2 + 20, -player.height/2 + 5, 10, 20); // Rear window
+            
+            // Wheels
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-player.width/2 + 5, -player.height/2 - 3, 8, 3); // Front wheel
+            ctx.fillRect(-player.width/2 + 5, player.height/2, 8, 3); // Front wheel bottom
+            ctx.fillRect(player.width/2 - 13, -player.height/2 - 3, 8, 3); // Rear wheel
+            ctx.fillRect(player.width/2 - 13, player.height/2, 8, 3); // Rear wheel bottom
+            
+            ctx.restore();
+            
+            // Draw nitro flame
+            if (player.isNitroActive) {
+                ctx.fillStyle = '#ff8800';
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(player.x - 10, player.y + player.height/2);
+                ctx.lineTo(player.x - 30, player.y + player.height/2 - 5);
+                ctx.lineTo(player.x - 30, player.y + player.height/2 + 5);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffff00';
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.moveTo(player.x - 10, player.y + player.height/2);
+                ctx.lineTo(player.x - 25, player.y + player.height/2 - 3);
+                ctx.lineTo(player.x - 25, player.y + player.height/2 + 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+            
+            // Draw shield
+            if (player.shieldActive) {
+                ctx.strokeStyle = '#00ffff';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, 40, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+            
+            // Draw magnet field
+            if (player.magnetActive) {
+                ctx.strokeStyle = '#ff00ff';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.3;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, 80, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+        
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Start game loop
+        gameLoop();
+        
+        console.log('🏁 Hot Wheels: Turbo Stunt Racers loaded successfully!');
+    </script>
+</body>
+</html>
