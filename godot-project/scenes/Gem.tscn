@@ -9,7 +9,7 @@ radius = 18.0
 resource_name = "gem_anim"
 data = {
 "collect": SubResource("Animation_1_gem_collect"),
-"pulse": SubResource("Animation_2_gem_pulse")
+"glow": SubResource("Animation_2_gem_glow")
 }
 
 [node name="Gem" type="Area2D"]

@@ -341,7 +341,6 @@
         // Generate gems
         for (let i = 0; i < 5; i++) {
             gems.push({
-                x: 
                 x: 300 + i * 200,
                 y: canvasHeight - 350 - Math.random() * 100,
                 radius: 18,
@@ -585,6 +584,8 @@
             // Update distance
             player.distance += Math.abs(player.velocityX) * 0.1;
             
+            // Platform collision
+           
             // Platform collision
             player.onGround = false;
             for (let platform of platforms) {

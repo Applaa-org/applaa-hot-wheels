@@ -1,10 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://main_game_scene"]
+[gd_scene load_steps=6 format=3 uid="uid://main_game_scene"]
 
-[ext_resource type="Script" path="res://scripts/LevelManager.gd" id="1_level_manager"]
+[ext_resource type="Script" path="res://scripts/TrackManager.gd" id="1_track_manager"]
 [ext_resource type="Script" path="res://scripts/GameUI.gd" id="2_game_ui"]
-[ext_resource type="PackedScene" uid="uid://player_car_scene" path="res://scenes/Player.tscn" id="3_player_scene"]
-
-[sub_resource type="Theme" id="button_theme"]
+[ext_resource type="Script" path="res://scripts/LevelManager.gd" id="3_level_manager"]
+[ext_resource type="PackedScene" uid="uid://player_car_scene" path="res://scenes/Player.tscn" id="4_player_scene"]
 
 [node name="Game" type="Node2D"]
 
@@ -20,11 +19,18 @@ centered = false
 position = Vector2(-640, -360)
 scale = Vector2(2.56, 1.44)
 
-[node name="LevelManager" type="Node2D" parent="."]
-script = ExtResource("1_level_manager")
+[node name="LevelManager" type="Node" parent="."]
+script = ExtResource("3_level_manager")
 
-[node name="Player" parent="." instance=ExtResource("3_player_scene")]
+[node name="TrackManager" type="Node2D" parent="."]
+script = ExtResource("1_track_manager")
+
+[node name="Player" parent="." instance=ExtResource("4_player_scene")]
 position = Vector2(100, 300)
+
+[node name="Villains" type="Node2D" parent="."]
+
+[node name="Collectibles" type="Node2D" parent="."]
 
 [node name="GameUI" type="CanvasLayer" parent="."]
 script = ExtResource("2_game_ui")
@@ -35,15 +41,28 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
+[node name="LevelLabel" type="Label" parent="GameUI/HUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -110.0
+offset_right = 200.0
+offset_bottom = -80.0
+theme_override_font_sizes/font_size = 24
+text = "LEVEL 1"
+modulate = Color(1, 1, 1, 1)
+
 [node name="SpeedLabel" type="Label" parent="GameUI/HUD"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -120.0
+offset_top = -80.0
 offset_right = 200.0
-offset_bottom = -90.0
+offset_bottom = -50.0
 theme_override_font_sizes/font_size = 24
 text = "SPEED: 0"
 modulate = Color(0, 1, 0, 1)
@@ -54,38 +73,38 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -90.0
+offset_top = -50.0
 offset_right = 220.0
-offset_bottom = -70.0
+offset_bottom = -30.0
 max_value = 100.0
 value = 100.0
 modulate = Color(1, 0.5, 0, 1)
+
+[node name="FlyBar" type="ProgressBar" parent="GameUI/HUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -30.0
+offset_right = 220.0
+offset_bottom = -10.0
+max_value = 100.0
+value = 100.0
+modulate = Color(0, 0.5, 1, 1)
 
 [node name="HealthBar" type="ProgressBar" parent="GameUI/HUD"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -70.0
-offset_right = 220.0
-offset_bottom = -50.0
-max_value = 100.0
-value = 100.0
-modulate = Color(1, 0, 0, 1)
-
-[node name="FlyEnergyBar" type="ProgressBar" parent="GameUI/HUD"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
+offset_left = 230.0
 offset_top = -50.0
-offset_right = 220.0
+offset_right = 430.0
 offset_bottom = -30.0
 max_value = 100.0
 value = 100.0
-modulate = Color(0, 0.5, 1, 1)
+modulate = Color(1, 0, 0, 1)
 
 [node name="CoinLabel" type="Label" parent="GameUI/HUD"]
 layout_mode = 1
@@ -95,11 +114,26 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -200.0
-offset_top = -120.0
+offset_top = -80.0
 offset_right = -20.0
-offset_bottom = -90.0
+offset_bottom = -50.0
 theme_override_font_sizes/font_size = 24
 text = "COINS: 0"
+modulate = Color(1, 1, 0, 1)
+
+[node name="StarLabel" type="Label" parent="GameUI/HUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -50.0
+offset_right = -20.0
+offset_bottom = -20.0
+theme_override_font_sizes/font_size = 24
+text = "STARS: 0"
 modulate = Color(1, 1, 0, 1)
 
 [node name="DistanceLabel" type="Label" parent="GameUI/HUD"]
@@ -109,42 +143,26 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -90.0
-offset_right = -20.0
-offset_bottom = -60.0
+offset_left = -400.0
+offset_top = -80.0
+offset_right = -220.0
+offset_bottom = -50.0
 theme_override_font_sizes/font_size = 20
 text = "DIST: 0m"
 
-[node name="LevelLabel" type="Label" parent="GameUI/HUD"]
+[node name="FullscreenBtn" type="Button" parent="GameUI/HUD"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -60.0
+offset_left = -60.0
+offset_top = -50.0
 offset_right = -20.0
-offset_bottom = -30.0
-theme_override_font_sizes/font_size = 20
-text = "LEVEL: 1"
-modulate = Color(1, 0.5, 1, 1)
-
-[node name="StarsLabel" type="Label" parent="GameUI/HUD"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -30.0
-offset_right = -20.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 20
-text = "STARS: 0"
-modulate = Color(1, 1, 0.5, 1)
+offset_bottom = -10.0
+text = "⛶"
+theme_override_font_sizes/font_size = 24
 
 [node name="MobileControls" type="Control" parent="GameUI"]
 layout_mode = 3
@@ -179,6 +197,21 @@ offset_right = -120.0
 offset_bottom = -60.0
 text = "→"
 theme_override_font_sizes/font_size = 32
+
+[node name="JumpButton" type="Button" parent="GameUI/MobileControls"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -120.0
+offset_right = -50.0
+offset_bottom = -60.0
+text = "J"
+theme_override_font_sizes/font_size = 32
+modulate = Color(0, 0.5, 1, 1)
 
 [node name="AccelerateButton" type="Button" parent="GameUI/MobileControls"]
 layout_mode = 1
@@ -224,140 +257,3 @@ offset_bottom = -60.0
 text = "N"
 theme_override_font_sizes/font_size = 32
 modulate = Color(1, 0.5, 0, 1)
-
-[node name="JumpButton" type="Button" parent="GameUI/MobileControls"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -120.0
-offset_right = -50.0
-offset_bottom = -60.0
-text = "J"
-theme_override_font_sizes/font_size = 32
-modulate = Color(0, 0.5, 1, 1)
-
-[node name="PauseMenu" type="Control" parent="GameUI"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Background" type="ColorRect" parent="GameUI/PauseMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.8)
-
-[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/PauseMenu"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -100.0
-offset_top = -150.0
-offset_right = 100.0
-offset_bottom = 150.0
-
-[node name="ResumeButton" type="Button" parent="GameUI/PauseMenu/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "RESUME"
-
-[node name="RestartButton" type="Button" parent="GameUI/PauseMenu/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "RESTART"
-
-[node name="MainMenuButton" type="Button" parent="GameUI/PauseMenu/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "MAIN MENU"
-
-[node name="FullscreenButton" type="Button" parent="GameUI/PauseMenu/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "FULLSCREEN"
-
-[node name="LevelComplete" type="Control" parent="GameUI"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Background" type="ColorRect" parent="GameUI/LevelComplete"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.8)
-
-[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/LevelComplete"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -100.0
-offset_right = 150.0
-offset_bottom = 100.0
-
-[node name="TitleLabel" type="Label" parent="GameUI/LevelComplete/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "LEVEL COMPLETE!"
-horizontal_alignment = 1
-modulate = Color(0, 1, 0, 1)
-
-[node name="NextLevelButton" type="Button" parent="GameUI/LevelComplete/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "NEXT LEVEL"
-
-[node name="GameOver" type="Control" parent="GameUI"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Background" type="ColorRect" parent="GameUI/GameOver"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.8)
-
-[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/GameOver"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -100.0
-offset_right = 150.0
-offset_bottom = 100.0
-
-[node name="TitleLabel" type="Label" parent="GameUI/GameOver/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "GAME OVER"
-horizontal_alignment = 1
-modulate = Color(1, 0, 0, 1)
-
-[node name="RetryButton" type="Button" parent="GameUI/GameOver/VBoxContainer"]
-layout_mode = 2
-theme = SubResource("button_theme")
-text = "RETRY"

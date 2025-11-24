@@ -13,19 +13,14 @@ height = 40.0
 [sub_resource type="CircleShape2D" id="magnet_shape"]
 radius = 150.0
 
-[sub_resource type="CircleShape2D" id="invincibility_shape"]
+[sub-resource type="CircleShape2D" id="invincibility_shape"]
 radius = 50.0
 
-[sub_resource type="ParticleProcessMaterial" id="fly_effect_material"]
-emission_shape = 3
-emission_box_extents = Vector3(20, 10, 1)
-direction = Vector3(0, -1, 0)
-initial_velocity_min = 50.0
-initial_velocity_max = 100.0
-angular_velocity_min = -45.0
-angular_velocity_max = 45.0
-scale_amount_min = 0.1
-scale_amount_max = 0.3
+[sub_resource type="AnimationLibrary" id="player_anim"]
+resource_name = "player_anim"
+data = {
+"fly_effect": SubResource("Animation_1_player_fly_effect")
+}
 
 [node name="Player" type="CharacterBody2D"]
 script = ExtResource("1_player_script")
@@ -67,28 +62,27 @@ scale = Vector2(4, 4)
 shape = SubResource("magnet_shape")
 disabled = true
 
-[node name="InvincibilityEffect" type="Sprite2D" parent="."]
+[node name="InvincibilityAura" type="Sprite2D" parent="."]
 visible = false
-modulate = Color(1, 1, 0, 0.5)
+modulate = Color(1, 1, 1, 0.5)
 scale = Vector2(2.5, 2.5)
 
-[node name="InvincibilityCollision" type="CollisionShape2D" parent="InvincibilityEffect"]
+[node name="InvincibilityCollision" type="CollisionShape2D" parent="InvincibilityAura"]
 shape = SubResource("invincibility_shape")
 disabled = true
 
-[node name="FlyEffect" type="GPUParticles2D" parent="."]
+[node name="FlyEffect" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(0, 10)
-amount = 20
-process_material = SubResource("fly_effect_material")
-lifetime = 1.0
+modulate = Color(0, 0.5, 1, 0.3)
+scale = Vector2(3, 3)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("player_anim")
+}
 
 [node name="EngineSound" type="AudioStreamPlayer2D" parent="."]
 
 [node name="NitroSound" type="AudioStreamPlayer2D" parent="."]
-
-[node name="HitSound" type="AudioStreamPlayer2D" parent="."]
-
-[node name="JumpSound" type="AudioStreamPlayer2D" parent="."]
 
 [node name="FlySound" type="AudioStreamPlayer2D" parent="."]

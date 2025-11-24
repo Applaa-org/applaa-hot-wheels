@@ -5,15 +5,16 @@ class_name Gem
 @onready var collision: CollisionShape2D = $CollisionShape2D
 
 var collected: bool = false
+var gem_value: int = 100
 
 func _ready():
 	body_entered.connect(_on_body_entered)
-	$AnimationPlayer.play("pulse")
+	$AnimationPlayer.play("glow")
 
 func _on_body_entered(body):
 	if body is PlayerCar and not collected:
 		collected = true
-		body.collect_gem()
+		body.coins += gem_value
 		$CollectSound.play()
 		$AnimationPlayer.play("collect")
 		await $AnimationPlayer.animation_finished

@@ -6,16 +6,17 @@ class_name PlayerCar
 @export var acceleration: float = 300.0
 @export var brake_force: float = 400.0
 @export var nitro_boost: float = 800.0
+@export var fly_power: float = -800.0
 @export var rotation_speed: float = 3.0
 @export var gravity: float = 980.0
 @export var jump_power: float = -500.0
-@export var fly_power: float = -800.0
-@export var fly_energy: float = 100.0
 
 var current_speed: float = 0.0
 var nitro_amount: float = 100.0
+var fly_energy: float = 100.0
 var health: float = 100.0
 var coins: int = 0
+var stars: int = 0
 var distance: float = 0.0
 var is_airborne: bool = false
 var is_flying: bool = false
@@ -25,13 +26,7 @@ var shield_active: bool = false
 var magnet_active: bool = false
 var double_coins_active: bool = false
 var invincible_active: bool = false
-var super_jump_active: bool = false
-var turbo_wheels_active: bool = false
-
 var was_airborne: bool = false
-var current_level: int = 1
-var stars_collected: int = 0
-var gems_collected: int = 0
 
 # Car properties based on type
 var car_colors = {
@@ -50,23 +45,22 @@ func _ready():
 
 func _physics_process(delta):
 	# Apply gravity (reduced when flying)
-	if not is_on_floor() and not is_flying:
-		velocity.y += gravity * delta
+	if not is_on_floor():
+		if is_flying:
+			velocity.y += gravity * delta * 0.3  # Reduced gravity when flying
+		else:
+			velocity.y += gravity * delta
 		is_airborne = true
-	elif is_flying:
-		velocity.y += gravity * 0.3 * delta  # Reduced gravity when flying
-		fly_energy = max(0, fly_energy - 20 * delta)
-		if fly_energy <= 0:
-			is_flying = false
 	else:
 		is_airborne = false
+		is_flying = false
 		rotation_angle = 0.0
-		fly_energy = min(100.0, fly_energy + 10 * delta)
+		# Regenerate fly energy when on ground
+		fly_energy = min(100.0, fly_energy + 20.0 * delta)
 	
 	# Handle input for desktop
 	if Input.is_action_pressed("accelerate"):
-		var speed_mult = 1.5 if turbo_wheels_active else 1.0
-		current_speed = min(current_speed + acceleration * speed_mult * delta, max_speed)
+		current_speed = min(current_speed + acceleration * delta, max_speed)
 	elif Input.is_action_pressed("brake"):
 		current_speed = max(current_speed - brake_force * delta, -200.0)
 	else:
@@ -80,17 +74,16 @@ func _physics_process(delta):
 	else:
 		rotation_angle = move_toward(rotation_angle, 0, 2.0 * delta)
 	
-	# Handle jump
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		var jump_mult = 1.5 if super_jump_active else 1.0
-		velocity.y = jump_power * jump_mult
-		is_airborne = true
-	
-	# Handle flying (double jump in air)
-	if Input.is_action_just_pressed("jump") and is_airborne and fly_energy > 30:
-		is_flying = true
-		velocity.y = fly_power
-		$FlyEffect.visible = true
+	# Handle jump and flying
+	if Input.is_action_pressed("jump"):
+		if is_on_floor():
+			velocity.y = jump_power
+			is_airborne = true
+		elif not is_on_floor() and fly_energy > 10:
+			# Flying mechanics
+			is_flying = true
+			velocity.y = fly_power * delta
+			fly_energy = max(0, fly_energy - 30.0 * delta)
 	
 	# Handle nitro
 	if Input.is_action_pressed("nitro") and nitro_amount > 0:
@@ -116,8 +109,9 @@ func _physics_process(delta):
 	# Handle landing damage
 	if is_on_floor() and was_airborne:
 		var impact_force = abs(velocity.y)
-		if impact_force > 800 and not invincible_active:
-			health -= impact_force / 50
+		if impact_force > 800:
+			if not invincible_active and not shield_active:
+				health -= impact_force / 50
 			$Camera2D.shake(0.3, 10)
 	
 	was_airborne = is_airborne
@@ -129,18 +123,13 @@ func collect_coin():
 	coins += coin_value
 
 func collect_star():
-	stars_collected += 1
+	stars += 1
 	coins += 50
-
-func collect_gem():
-	gems_collected += 1
-	coins += 100
 
 func take_damage(amount: float):
 	if not shield_active and not invincible_active:
 		health -= amount
 		$Camera2D.shake(0.2, 5)
-		$HitSound.play()
 
 func activate_shield():
 	shield_active = true
@@ -163,17 +152,7 @@ func activate_double_coins():
 
 func activate_invincibility():
 	invincible_active = true
-	$InvincibilityEffect.visible = true
+	$InvincibilityAura.visible = true
 	await get_tree().create_timer(7.0).timeout
 	invincible_active = false
-	$InvincibilityEffect.visible = false
-
-func activate_super_jump():
-	super_jump_active = true
-	await get_tree().create_timer(12.0).timeout
-	super_jump_active = false
-
-func activate_turbo_wheels():
-	turbo_wheels_active = true
-	await get_tree().create_timer(15.0).timeout
-	turbo_wheels_active = false
+	$InvincibilityAura.visible = false
