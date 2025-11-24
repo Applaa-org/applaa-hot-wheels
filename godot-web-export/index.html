@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Hot Wheels: Turbo Stunt Racers - Multi-Level Edition</title>
+    <title>Hot Wheels: Turbo Stunt Racers</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <style>
@@ -15,7 +15,8 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff8800 100%);
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e
+ 50%, #ff8800 100%);
             font-family: 'Arial Black', sans-serif;
             color: #ffffff;
             overflow: hidden;
@@ -25,7 +26,6 @@
             padding: 10px;
             max-width: 100vw;
             max-height: 100vh;
-            position: relative;
         }
         #gameCanvas {
             border: 3px solid #ff8800;
@@ -72,15 +72,6 @@
             border-radius: 10px;
             border: 2px solid #ff8800;
         }
-        .hud-right {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-        }
         .mobile-controls {
             display: none;
             position: absolute;
@@ -116,12 +107,6 @@
         }
         .accel-btn {
             background: linear-gradient(145deg, #00ff00, #00cc00);
-        }
-        .pause-btn {
-            background: linear-gradient(145deg, #ffff00, #cccc00);
-        }
-        .fullscreen-btn {
-            background: linear-gradient(145deg, #00ffff, #00cccc);
         }
         @media (max-width: 768px) {
             .mobile-controls {
@@ -171,7 +156,6 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
             box-shadow: 0 6px 12px rgba(0,0,0,0.4);
             transition: all 0.3s;
-            margin: 10px;
         }
         .start-btn:hover {
             transform: scale(1.1);
@@ -180,120 +164,19 @@
         .start-btn:active {
             transform: scale(0.95);
         }
-        .level-select {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin: 20px;
-        }
-        .level-btn {
-            width: 80px;
-            height: 80px;
-            border: 3px solid #ff8800;
-            border-radius: 15px;
-            background: linear-gradient(145deg, #ff8800, #ff6b35);
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-        .level-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
-        }
-        .level-btn.locked {
-            background: linear-gradient(145deg, #666666, #444444);
-            cursor: not-allowed;
-        }
-        .level-btn.locked:hover {
-            transform: scale(1);
-        }
-        .stars {
-            font-size: 12px;
-            margin-top: 5px;
-        }
-        .completion-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.9);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        .completion-title {
-            font-size: clamp(32px, 8vw, 64px);
-            color: #00ff00;
-            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
-            margin-bottom: 20px;
-        }
-        .stars-display {
-            font-size: clamp(48px, 10vw, 72px);
-            margin: 20px 0;
-        }
-        .stats {
-            font-size: clamp(18px, 4vw, 28px);
-            margin: 10px 0;
-            color: #ffffff;
-        }
-        .difficulty-indicator {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .difficulty-easy {
-            background: linear-gradient(145deg, #00ff00, #00cc00);
-            color: #000000;
-        }
-        .difficulty-normal {
-            background: linear-gradient(145deg, #ffff00, #cccc00);
-            color: #000000;
-        }
-        .difficulty-hard {
-            background: linear-gradient(145deg, #ff8800, #ff6600);
-            color: #ffffff;
-        }
-        .difficulty-extreme {
-            background: linear-gradient(145deg, #ff0000, #cc0000);
-            color: #ffffff;
-        }
     </style>
 </head>
 <body>
     <div id="gameContainer">
         <h1>🏁 HOT WHEELS: TURBO STUNT RACERS 🏁</h1>
-        <div class="info">Multi-Level Racing with Difficulty Progression!</div>
+        <div class="info">Physics-based toy car racing with loops, ramps, and nitro boosts!</div>
         <canvas id="gameCanvas" width="800" height="600"></canvas>
         
-        <div class="difficulty-indicator" id="difficultyIndicator">EASY</div>
-        
         <div class="hud">
-            <div class="hud-item">LEVEL: <span id="level">1</span></div>
             <div class="hud-item">SPEED: <span id="speed">0</span> mph</div>
             <div class="hud-item">NITRO: <span id="nitro">100</span>%</div>
-            <div class="hud-item">HEALTH: <span id="health">100</span>%</div>
-        </div>
-        
-        <div class="hud-right">
             <div class="hud-item">COINS: <span id="coins">0</span></div>
             <div class="hud-item">DIST: <span id="distance">0</span>m</div>
-            <div class="hud-item">TIME: <span id="time">0.0</span>s</div>
-            <button class="mobile-btn pause-btn" id="pauseBtn" style="width: 40px; height: 40px; font-size: 16px;">⏸</button>
-            <button class="mobile-btn fullscreen-btn" id="fullscreenBtn" style="width: 40px; height: 40px; font-size: 16px;">⛶</button>
         </div>
         
         <div class="mobile-controls">
@@ -305,33 +188,14 @@
         </div>
         
         <div class="controls">
-            🎮 DESKTOP: Arrow Keys to move/tilt | SPACE for Nitro | P to Pause | F for Fullscreen<br>
+            🎮 DESKTOP: Arrow Keys to move/tilt | SPACE for Nitro<br>
             📱 MOBILE: Use on-screen buttons
         </div>
         
         <div id="startScreen" class="start-screen">
             <div class="start-title">🏁 HOT WHEELS 🏁</div>
             <div class="start-title" style="font-size: clamp(20px, 5vw, 36px);">TURBO STUNT RACERS</div>
-            <div class="start-title" style="font-size: clamp(16px, 3vw, 24px);">MULTI-LEVEL EDITION</div>
             <button class="start-btn" id="startBtn">START RACING!</button>
-            <button class="start-btn" id="levelSelectBtn">LEVEL SELECT</button>
-        </div>
-        
-        <div id="levelSelectScreen" class="start-screen" style="display: none;">
-            <div class="start-title">SELECT LEVEL</div>
-            <div class="level-select" id="levelGrid"></div>
-            <button class="start-btn" id="backBtn">BACK</button>
-        </div>
-        
-        <div id="completionScreen" class="completion-screen" style="display: none;">
-            <div class="completion-title">LEVEL COMPLETE!</div>
-            <div class="stars-display" id="starsDisplay">⭐⭐⭐</div>
-            <div class="stats">Coins: <span id="finalCoins">0</span></div>
-            <div class="stats">Time: <span id="finalTime">0.0</span>s</div>
-            <div class="stats">Distance: <span id="finalDistance">0</span>m</div>
-            <button class="start-btn" id="nextLevelBtn">NEXT LEVEL</button>
-            <button class="start-btn" id="retryBtn">RETRY</button>
-            <button class="start-btn" id="menuBtn">MAIN MENU</button>
         </div>
     </div>
     
@@ -339,18 +203,7 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const startScreen = document.getElementById('startScreen');
-        const levelSelectScreen = document.getElementById('levelSelectScreen');
-        const completionScreen = document.getElementById('completionScreen');
         const startBtn = document.getElementById('startBtn');
-        const levelSelectBtn = document.getElementById('levelSelectBtn');
-        const backBtn = document.getElementById('backBtn');
-        const nextLevelBtn = document.getElementById('nextLevelBtn');
-        const retryBtn = document.getElementById('retryBtn');
-        const menuBtn = document.getElementById('menuBtn');
-        const pauseBtn = document.getElementById('pauseBtn');
-        const fullscreenBtn = document.getElementById('fullscreenBtn');
-        const difficultyIndicator = document.getElementById('difficultyIndicator');
-        const levelGrid = document.getElementById('levelGrid');
         
         // Responsive canvas sizing
         function resizeCanvas() {
@@ -375,30 +228,11 @@
         
         // Game state
         let gameStarted = false;
-        let currentLevel = 1;
-        let isPaused = false;
-        let gameMode = 'menu'; // menu, playing, levelselect, completed
         let score = 0;
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         
-        // Level data
-        const levels = [
-            {id: 1, name: "Desert Highway", difficulty: "easy", requiredCoins: 50, requiredDistance: 1000, unlocked: true, stars: 0},
-            {id: 2, name: "City Streets", difficulty: "easy", requiredCoins: 75, requiredDistance: 1200, unlocked: false, stars: 0},
-            {id: 3, name: "Volcano Run", difficulty: "normal", requiredCoins: 100, requiredDistance: 1500, unlocked: false, stars: 0},
-            {id: 4, name: "Ice Mountain", difficulty: "normal", requiredCoins: 120, requiredDistance: 1700, unlocked: false, stars: 0},
-            {id: 5, name: "Neon City", difficulty: "normal", requiredCoins: 140, requiredDistance: 1900, unlocked: false, stars: 0},
-            {id: 6, name: "Ocean Rush", difficulty: "hard", requiredCoins: 160, requiredDistance: 2100, unlocked: false, stars: 0},
-            {id: 7, name: "Sky High", difficulty: "hard", requiredCoins: 180, requiredDistance: 2300, unlocked: false, stars: 0},
-            {id: 8, name: "Jungle Adventure", difficulty: "hard", requiredCoins: 200, requiredDistance: 2500, unlocked: false, stars: 0},
-            {id: 9, name: "Space Station", difficulty: "extreme", requiredCoins: 220, requiredDistance: 2700, unlocked: false, stars: 0},
-            {id: 10, name: "Dragon's Lair", difficulty: "extreme", requiredCoins: 240, requiredDistance: 2900, unlocked: false, stars: 0},
-            {id: 11, name: "Ultimate Challenge", difficulty: "extreme", requiredCoins: 260, requiredDistance: 3100, unlocked: false, stars: 0},
-            {id: 12, name: "Master Track", difficulty: "extreme", requiredCoins: 300, requiredDistance: 3500, unlocked: false, stars: 0}
-        ];
-        
-        // Player car (enhanced with difficulty)
+        // Player car (matching Player.gd)
         let player = {
             x: 100,
             y: canvasHeight - 200,
@@ -406,7 +240,6 @@
             height: 30,
             velocityX: 0,
             velocityY: 0,
-            baseSpeed: 7.5,
             speed: 7.5,
             jumpPower: -12,
             onGround: false,
@@ -420,163 +253,46 @@
             isNitroActive: false,
             shieldActive: false,
             magnetActive: false,
-            doubleCoinsActive: false,
-            turboWheelsActive: false,
-            superJumpActive: false
+            doubleCoinsActive: false
         };
         
-        // Track elements (enhanced for different levels)
-        let platforms = [];
+        // Track elements (matching TrackManager.gd)
+        let platforms = [
+            {x: 0, y: canvasHeight - 50, width: canvasWidth, height: 50, color: '#333333', type: 'ground'},
+            {x: 200, y: canvasHeight - 150, width: 100, height: 20, color: '#666666', type: 'platform'},
+            {x: 350, y: canvasHeight - 250, width: 150, height: 20, color: '#666666', type: 'ramp'},
+            {x: 550, y: canvasHeight - 350, width: 100, height: 20, color: '#666666', type: 'platform'},
+            {x: 700, y: canvasHeight - 200, width: 200, height: 20, color: '#ff8800', type: 'boost_pad'},
+            {x: 950, y: canvasHeight - 400, width: 150, height: 20, color: '#666666', type: 'loop'},
+            {x: 1150, y: canvasHeight - 300, width: 100, height: 20, color: '#00ffff', type: 'bouncy'},
+            {x: 1300, y: canvasHeight - 450, width: 100, height: 20, color: '#666666', type: 'moving'}
+        ];
+        
+        // Collectibles
         let coins = [];
         let powerUps = [];
-        let obstacles = [];
         
-        // Generate level based on current level
-        function generateLevel(levelNum) {
-            const level = levels[levelNum - 1];
-            if (!level) return;
-            
-            // Clear existing elements
-            platforms = [];
-            coins = [];
-            powerUps = [];
-            obstacles = [];
-            
-            // Apply difficulty settings
-            let difficultyMultiplier = 1.0;
-            let platformCount = 8;
-            let coinCount = 20;
-            let powerUpCount = 5;
-            
-            switch(level.difficulty) {
-                case 'easy':
-                    difficultyMultiplier = 0.8;
-                    platformCount = 6;
-                    coinCount = 15;
-                    powerUpCount = 3;
-                    break;
-                case 'normal':
-                    difficultyMultiplier = 1.0;
-                    platformCount = 8;
-                    coinCount = 20;
-                    powerUpCount = 5;
-                    break;
-                case 'hard':
-                    difficultyMultiplier = 1.3;
-                    platformCount = 10;
-                    coinCount = 25;
-                    powerUpCount = 6;
-                    break;
-                case 'extreme':
-                    difficultyMultiplier = 1.6;
-                    platformCount = 12;
-                    coinCount = 30;
-                    powerUpCount = 8;
-                    break;
-            }
-            
-            // Update player stats based on difficulty
-            player.speed = player.baseSpeed * difficultyMultiplier;
-            player.health = player.maxHealth;
-            
-            // Generate platforms
-            platforms.push({x: 0, y: canvasHeight - 50, width: canvasWidth, height: 50, color: '#333333', type: 'ground'});
-            
-            for (let i = 0; i < platformCount; i++) {
-                const types = ['platform', 'ramp', 'boost_pad', 'bouncy', 'moving', 'loop'];
-                const type = types[Math.floor(Math.random() * types.length)];
-                const x = 200 + i * 150;
-                const y = canvasHeight - 150 - Math.random() * 200;
-                const width = 80 + Math.random() * 70;
-                const height = 20;
-                
-                let color = '#666666';
-                if (type === 'boost_pad') color = '#ff8800';
-                else if (type === 'bouncy') color = '#00ffff';
-                else if (type === 'moving') color = '#ff00ff';
-                
-                platforms.push({x, y, width, height, color, type});
-            }
-            
-            // Generate coins
-            for (let i = 0; i < coinCount; i++) {
-                coins.push({
-                    x: 150 + i * 60,
-                    y: canvasHeight - 200 - Math.sin(i * 0.5) * 100,
-                    radius: 15,
-                    collected: false,
-                    value: 10
-                });
-            }
-            
-            // Generate power-ups
-            const powerUpTypes = ['nitro', 'shield', 'magnet', 'double_coins', 'super_jump', 'turbo_wheels'];
-            for (let i = 0; i < powerUpCount; i++) {
-                powerUps.push({
-                    x: 200 + i * 120,
-                    y: canvasHeight - 300 - Math.random() * 150,
-                    type: powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)],
-                    radius: 20,
-                    collected: false
-                });
-            }
-            
-            // Update difficulty indicator
-            difficultyIndicator.textContent = level.difficulty.toUpperCase();
-            difficultyIndicator.className = 'difficulty-indicator difficulty-' + level.difficulty;
-        }
-        
-        // Initialize level select
-        function initLevelSelect() {
-            levelGrid.innerHTML = '';
-            levels.forEach(level => {
-                const btn = document.createElement('button');
-                btn.className = 'level-btn';
-                if (!level.unlocked) {
-                    btn.className += ' locked';
-                    btn.innerHTML = `🔒<div class="stars"></div>`;
-                } else {
-                   
-btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div>`;
-                    btn.onclick = () => startLevel(level.id);
-                }
-                levelGrid.appendChild(btn);
+        // Generate coins
+        for (let i = 0; i < 20; i++) {
+            coins.push({
+                x: 150 + i * 80,
+                y: canvasHeight - 200 - Math.sin(i) * 100,
+                radius: 15,
+                collected: false,
+                value: 10
             });
         }
         
-        // Start specific level
-        function startLevel(levelNum) {
-            currentLevel = levelNum;
-            gameMode = 'playing';
-            gameStarted = true;
-            isPaused = false;
-            
-            // Reset player
-            player.x = 100;
-            player.y = canvasHeight - 200;
-            player.velocityX = 0;
-            player.velocityY = 0;
-            player.health = player.maxHealth;
-            player.coins = 0;
-            player.distance = 0;
-            player.nitroAmount = 100;
-            player.isNitroActive = false;
-            player.shieldActive = false;
-            player.magnetActive = false;
-            player.doubleCoinsActive = false;
-            player.turboWheelsActive = false;
-            player.superJumpActive = false;
-            
-            // Generate level
-            generateLevel(levelNum);
-            
-            // Hide all screens
-            startScreen.style.display = 'none';
-            levelSelectScreen.style.display = 'none';
-            completionScreen.style.display = 'none';
-            
-            // Update HUD
-            document.getElementById('level').textContent = currentLevel;
+        // Generate power-ups
+        const powerUpTypes = ['nitro', 'shield', 'magnet', 'double_coins'];
+        for (let i = 0; i < 8; i++) {
+            powerUps.push({
+                x: 200 + i * 150,
+                y: canvasHeight - 300 - Math.random() * 200,
+                type: powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)],
+                radius: 20,
+                collected: false
+            });
         }
         
         // Input handling
@@ -593,8 +309,6 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
         document.addEventListener('keydown', (e) => {
             keys[e.key.toLowerCase()] = true;
             if (e.key === ' ') e.preventDefault();
-            if (e.key.toLowerCase() === 'p') togglePause();
-            if (e.key.toLowerCase() === 'f') toggleFullscreen();
         });
         
         document.addEventListener('keyup', (e) => {
@@ -625,63 +339,11 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
         document.getElementById('nitroBtn').addEventListener('mousedown', () => touchControls.nitro = true);
         document.getElementById('nitroBtn').addEventListener('mouseup', () => touchControls.nitro = false);
         
-        // Button event listeners
+        // Start button
         startBtn.addEventListener('click', () => {
-            startLevel(1);
-        });
-        
-        levelSelectBtn.addEventListener('click', () => {
-            gameMode = 'levelselect';
+            gameStarted = true;
             startScreen.style.display = 'none';
-            levelSelectScreen.style.display = 'flex';
-            initLevelSelect();
         });
-        
-        backBtn.addEventListener('click', () => {
-            gameMode = 'menu';
-            levelSelectScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
-        });
-        
-        nextLevelBtn.addEventListener('click', () => {
-            if (currentLevel < levels.length) {
-                startLevel(currentLevel + 1);
-            } else {
-                gameMode = 'menu';
-                completionScreen.style.display = 'none';
-                startScreen.style.display = 'flex';
-            }
-        });
-        
-        retryBtn.addEventListener('click', () => {
-            startLevel(currentLevel);
-        });
-        
-        menuBtn.addEventListener('click', () => {
-            gameMode = 'menu';
-            completionScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
-        });
-        
-        pauseBtn.addEventListener('click', togglePause);
-        fullscreenBtn.addEventListener('click', toggleFullscreen);
-        
-        function togglePause() {
-            if (gameMode === 'playing') {
-                isPaused = !isPaused;
-                pauseBtn.textContent = isPaused ? '▶' : '⏸';
-            }
-        }
-        
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-                fullscreenBtn.textContent = '⛶';
-            } else {
-                document.exitFullscreen();
-                fullscreenBtn.textContent = '⛶';
-            }
-        }
         
         function checkCollision(rect1, rect2) {
             return rect1.x < rect2.x + rect2.width &&
@@ -706,7 +368,7 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
         }
         
         function update() {
-            if (!gameStarted || gameMode !== 'playing' || isPaused) return;
+            if (!gameStarted) return;
             
             // Handle input (both keyboard and touch)
             const tiltLeft = keys['arrowleft'] || keys['a'] || touchControls.tiltLeft;
@@ -715,7 +377,7 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
             const brake = keys['arrowdown'] || keys['s'] || touchControls.brake;
             const nitro = keys[' '] || touchControls.nitro;
             
-            // Player movement (enhanced physics)
+            // Player movement (matching Player.gd physics)
             if (accelerate) {
                 player.velocityX = Math.min(player.velocityX + player.speed * 0.3, player.speed * 2);
             } else if (brake) {
@@ -741,11 +403,6 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
             } else {
                 player.isNitroActive = false;
                 player.nitroAmount = Math.min(100, player.nitroAmount + 0.5);
-            }
-            
-            // Apply turbo wheels bonus
-            if (player.turboWheelsActive) {
-                player.velocityX *= 1.2;
             }
             
             // Apply gravity
@@ -828,15 +485,6 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                             player.doubleCoinsActive = true;
                             setTimeout(() => player.doubleCoinsActive = false, 10000);
                             break;
-                        case 'super_jump':
-                            player.superJumpActive = true;
-                            player.velocityY = player.jumpPower * 1.5;
-                            setTimeout(() => player.superJumpActive = false, 500);
-                            break;
-                        case 'turbo_wheels':
-                            player.turboWheelsActive = true;
-                            setTimeout(() => player.turboWheelsActive = false, 7000);
-                            break;
                     }
                 }
             }
@@ -855,67 +503,11 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                 }
             }
             
-            // Check level completion
-            const level = levels[currentLevel - 1];
-            if (level && player.distance >= level.requiredDistance) {
-                completeLevel();
-            }
-            
-            // Check game over
-            if (player.health <= 0) {
-                gameOver();
-            }
-            
             // Update HUD
             document.getElementById('speed').textContent = Math.abs(Math.round(player.velocityX * 20));
             document.getElementById('nitro').textContent = Math.round(player.nitroAmount);
-            document.getElementById('health').textContent = Math.round(player.health);
             document.getElementById('coins').textContent = player.coins;
             document.getElementById('distance').textContent = Math.round(player.distance);
-            document.getElementById('time').textContent = (performance.now() / 1000).toFixed(1);
-        }
-        
-        function completeLevel() {
-            gameMode = 'completed';
-            const level = levels[currentLevel - 1];
-            if (!level) return;
-            
-            // Calculate stars
-            let stars = 0;
-            if (player.coins >= level.requiredCoins * 2) stars = 3;
-            else if (player.coins >= level.requiredCoins * 1.5) stars = 2;
-            else if (player.coins >= level.requiredCoins) stars = 1;
-            
-            if (player.distance >= level.requiredDistance) stars += 1;
-            stars = Math.min(stars, 3);
-            
-            // Update level data
-            level.stars = Math.max(level.stars, stars);
-            level.unlocked = true;
-            
-            // Unlock next level
-            if (currentLevel < levels.length) {
-                levels[currentLevel].unlocked = true;
-            }
-            
-            // Show completion screen
-            completionScreen.style.display = 'flex';
-            document.getElementById('starsDisplay').textContent = '⭐'.repeat(stars);
-            document.getElementById('finalCoins').textContent = player.coins;
-            document.getElementById('finalTime').textContent = (performance.now() / 1000).toFixed(1);
-            document.getElementById('finalDistance').textContent = Math.round(player.distance);
-        }
-        
-        function gameOver() {
-            gameMode = 'completed';
-            completionScreen.style.display = 'flex';
-            document.querySelector('.completion-title').textContent = 'GAME OVER!';
-            document.querySelector('.completion-title').style.color = '#ff0000';
-            document.getElementById('starsDisplay').textContent = '💀';
-            document.getElementById('finalCoins').textContent = player.coins;
-            document.getElementById('finalTime').textContent = (performance.now() / 1000).toFixed(1);
-            document.getElementById('finalDistance').textContent = Math.round(player.distance);
-            nextLevelBtn.style.display = 'none';
         }
         
         function render() {
@@ -939,9 +531,6 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                 } else if (platform.type === 'bouncy') {
                     ctx.fillStyle = '#00ffff';
                     ctx.fillRect(platform.x, platform.y, platform.width, 3);
-                } else if (platform.type === 'moving') {
-                    ctx.fillStyle = '#ff00ff';
-                    ctx.fillRect(platform.x, platform.y, platform.width, 2);
                 }
             }
             
@@ -971,9 +560,7 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                         nitro: '#ff8800',
                         shield: '#00ffff',
                         magnet: '#ff00ff',
-                        double_coins: '#ffff00',
-                        super_jump: '#00ff00',
-                        turbo_wheels: '#ff00ff'
+                        double_coins: '#ffff00'
                     };
                     ctx.fillStyle = colors[powerUp.type];
                     ctx.strokeStyle = '#ffffff';
@@ -992,9 +579,7 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                         nitro: 'N',
                         shield: 'S',
                         magnet: 'M',
-                        double_coins: '2X',
-                        super_jump: 'J',
-                        turbo_wheels: 'T'
+                        double_coins: '2X'
                     };
                     ctx.fillText(icons[powerUp.type], powerUp.x, powerUp.y);
                 }
@@ -1066,17 +651,6 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
                 ctx.stroke();
                 ctx.globalAlpha = 1.0;
             }
-            
-            // Draw turbo wheels effect
-            if (player.turboWheelsActive) {
-                ctx.strokeStyle = '#ff00ff';
-                ctx.lineWidth = 2;
-                ctx.globalAlpha = 0.6;
-                ctx.beginPath();
-                ctx.arc(player.x + player.width/2, player.y + player.height/2, 50, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.globalAlpha = 1.0;
-            }
         }
         
         function gameLoop() {
@@ -1088,7 +662,7 @@ btn.innerHTML = `${level.id}<div class="stars">${'⭐'.repeat(level.stars)}</div
         // Start game loop
         gameLoop();
         
-        console.log('🏁 Hot Wheels: Turbo Stunt Racers - Multi-Level Edition loaded successfully!');
+        console.log('🏁 Hot Wheels: Turbo Stunt Racers loaded successfully!');
     </script>
 </body>
 </html>
