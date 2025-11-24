@@ -107,6 +107,8 @@
         .accel-btn {
             background: linear-gradient(145deg, #00ff00, #00cc00);
         }
+       
+
         .jump-btn {
             background: linear-gradient(145deg, #0088ff, #0066cc);
         }
@@ -178,6 +180,72 @@
             cursor: pointer;
             font-size: 14px;
         }
+        .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #ff8800;
+            text-align: center;
+            display: none;
+            z-index: 2000;
+        }
+        .level-complete h2 {
+            color: #ff8800;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .star-rating {
+            font-size: 48px;
+            margin: 20px 0;
+        }
+        .star {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+        .next-level-btn {
+            padding: 15px 30px;
+            background: linear-gradient(145deg, #00ff00, #00cc00);
+            color: white;
+            border: 2px solid #ffffff;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(139, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #ff0000;
+            text-align: center;
+            display: none;
+            z-index: 2000;
+        }
+        .game-over h2 {
+            color: #ff0000;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .restart-btn {
+            padding: 15px 30px;
+            background: linear-gradient(145deg, #ff0000, #cc0000);
+            color: white;
+            border: 2px solid #ffffff;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
     </style>
 </head>
 <body>
@@ -219,6 +287,25 @@
             <div class="start-title" style="font-size: clamp(16px, 3vw, 24px);">ENHANCED EDITION</div>
             <button class="start-btn" id="startBtn">START RACING!</button>
         </div>
+        
+        <div id="levelComplete" class="level-complete">
+            <h2>LEVEL COMPLETE!</h2>
+            <div class="star-rating" id="starRating">
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+            </div>
+            <div>Coins: <span id="finalCoins">0</span></div>
+            <div>Distance: <span id="finalDistance">0</span>m</div>
+            <button class="next-level-btn" id="nextLevelBtn">NEXT LEVEL</button>
+        </div>
+        
+        <div id="gameOver" class="game-over">
+            <h2>GAME OVER</h2>
+            <div>You reached Level <span id="finalLevel">1</span></div>
+            <div>Coins collected: <span id="gameOverCoins">0</span></div>
+            <button class="restart-btn" id="restartBtn">RESTART</button>
+        </div>
     </div>
     
     <script>
@@ -227,6 +314,8 @@
         const startScreen = document.getElementById('startScreen');
         const startBtn = document.getElementById('startBtn');
         const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const levelComplete = document.getElementById('levelComplete');
+        const gameOver = document.getElementById('gameOver');
         
         // Responsive canvas sizing
         function resizeCanvas() {
@@ -263,6 +352,7 @@
         // Game state
         let gameStarted = false;
         let currentLevel = 1;
+        const maxLevel = 12;
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         
@@ -371,6 +461,8 @@
                 const type = villainTypes[Math.floor(Math.random() * Math.min(currentLevel, 4))];
                 villains.push({
                     x: 300 + i * 150,
+                   
+
                     y: canvasHeight - 250 - Math.random() * 100,
                     width: 50,
                     height: 25,
@@ -451,6 +543,24 @@
         startBtn.addEventListener('click', () => {
             gameStarted = true;
             startScreen.style.display = 'none';
+        });
+        
+        // Next level button
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+            currentLevel++;
+            if (currentLevel > maxLevel) {
+                showGameComplete();
+            } else {
+                resetLevel();
+                levelComplete.style.display = 'none';
+            }
+        });
+        
+        // Restart button
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            currentLevel = 1;
+            resetLevel();
+            gameOver.style.display = 'none';
         });
         
         function checkCollision(rect1, rect2) {
@@ -585,8 +695,6 @@
             player.distance += Math.abs(player.velocityX) * 0.1;
             
             // Platform collision
-           
-            // Platform collision
             player.onGround = false;
             for (let platform of platforms) {
                 if (checkCollision(player, platform)) {
@@ -708,15 +816,12 @@
             
             // Check level completion
             if (player.coins >= 100 + currentLevel * 50 && player.distance >= 500 + currentLevel * 200) {
-                currentLevel++;
-                if (currentLevel <= 12) {
-                    // Reset for next level
-                    player.x = 100;
-                    player.y = canvasHeight - 200;
-                    player.velocityX = 0;
-                    player.velocityY = 0;
-                    generateVillains();
-                }
+                showLevelComplete();
+            }
+            
+            // Check game over
+            if (player.health <= 0) {
+                showGameOver();
             }
             
             // Update HUD
@@ -728,6 +833,63 @@
             document.getElementById('coins').textContent = player.coins;
             document.getElementById('stars').textContent = player.stars;
             document.getElementById('distance').textContent = Math.round(player.distance);
+        }
+        
+        function showLevelComplete() {
+            const stars = calculateStars();
+            document.getElementById('finalCoins').textContent = player.coins;
+            document.getElementById('finalDistance').textContent = Math.round(player.distance);
+            
+            // Update star display
+            const starElements = document.querySelectorAll('#starRating .star');
+            starElements.forEach((star, index) => {
+                star.style.opacity = index < stars ? '1' : '0.3';
+            });
+            
+            levelComplete.style.display = 'block';
+        }
+        
+        function showGameOver() {
+            document.getElementById('finalLevel').textContent = currentLevel;
+            document.getElementById('gameOverCoins').textContent = player.coins;
+            gameOver.style.display = 'block';
+        }
+        
+        function showGameComplete() {
+            alert('🎉 Congratulations! You completed all 12 levels!');
+            currentLevel = 1;
+            resetLevel();
+            levelComplete.style.display = 'none';
+        }
+        
+        function calculateStars() {
+            let stars = 1;
+            if (player.coins >= (100 + currentLevel * 50) * 1.5) stars++;
+            if (player.health >= 70) stars++;
+            return stars;
+        }
+        
+        function resetLevel() {
+            // Reset player
+            player.x = 100;
+            player.y = canvasHeight - 200;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            player.health = 100;
+            player.coins = 0;
+            player.stars = 0;
+            player.distance = 0;
+            player.nitroAmount = 100;
+            player.flyEnergy = 100;
+            
+            // Reset collectibles
+            for (let coin of coins) coin.collected = false;
+            for (let star of stars) star.collected = false;
+            for (let gem of gems) gem.collected = false;
+            for (let powerUp of powerUps) powerUp.collected = false;
+            
+            // Generate new villains for current level
+            generateVillains();
         }
         
         function render() {

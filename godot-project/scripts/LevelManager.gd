@@ -1,58 +1,138 @@
 extends Node
 class_name LevelManager
 
+signal level_completed(level_number: int, stars: int)
+signal game_over
+
 @export var current_level: int = 1
 @export var max_levels: int = 12
+@export var difficulty_multiplier: float = 1.0
 
-var level_data = {
-	1: {"name": "Beginner's Ramp", "difficulty": "Easy", "villains": 2, "coins": 15, "stars": 3},
-	2: {"name": "First Loop", "difficulty": "Easy", "villains": 3, "coins": 20, "stars": 4},
-	3: {"name": "Boost Madness", "difficulty": "Medium", "villains": 4, "coins": 25, "stars": 5},
-	4: {"name": "Bouncy Bridge", "difficulty": "Medium", "villains": 4, "coins": 30, "stars": 6},
-	5: {"name": "Flying Start", "difficulty": "Medium", "villains": 5, "coins": 35, "stars": 7},
-	6: {"name": "Villain Attack", "difficulty": "Hard", "villains": 6, "coins": 40, "stars": 8},
-	7: {"name": "Nitro Rush", "difficulty": "Hard", "villains": 7, "coins": 45, "stars": 9},
-	8: {"name": "Gravity Drop", "difficulty": "Hard", "villains": 7, "coins": 50, "stars": 10},
-	9: {"name": "Expert Loop", "difficulty": "Expert", "villains": 8, "coins": 55, "stars": 11},
-	10: {"name": "Flying Madness", "difficulty": "Expert", "villains": 9, "coins": 60, "stars": 12},
-	11: {"name": "Ultimate Challenge", "difficulty": "Expert", "villains": 10, "coins": 65, "stars": 13},
-	12: {"name": "Master Racer", "difficulty": "Insane", "villains": 12, "coins": 75, "stars": 15}
-}
+var level_data: Dictionary = {}
+var player_start_position: Vector2 = Vector2(100, 300)
+var level_coins_required: int = 50
+var level_distance_required: float = 500.0
 
-signal level_completed(level: int, stars_earned: int)
-signal level_failed(level: int)
+func _ready():
+	generate_level_data()
+	load_level(current_level)
 
-func get_current_level_data():
-	return level_data.get(current_level, level_data[1])
+func generate_level_data():
+	for i in range(1, max_levels + 1):
+		level_data[i] = {
+			"name": "Level %d" % i,
+			"theme": get_level_theme(i),
+			"difficulty": get_difficulty_for_level(i),
+			"coins_required": 50 + (i * 20),
+			"distance_required": 500.0 + (i * 100),
+			"villain_count": min(2 + i, 8),
+			"villain_types": get_villain_types_for_level(i),
+			"power_up_count": 5 + i,
+			"track_complexity": min(0.3 + (i * 0.05), 0.8)
+		}
 
-func get_difficulty_multiplier():
-	var difficulty = get_current_level_data()["difficulty"]
-	match difficulty:
-		"Easy": return 1.0
-		"Medium": return 1.3
-		"Hard": return 1.6
-		"Expert": return 2.0
-		"Insane": return 2.5
-		_: return 1.0
+func get_level_theme(level: int) -> String:
+	var themes = ["city", "desert", "volcano", "ocean", "neon", "ice", "jungle", "space"]
+	return themes[(level - 1) % themes.size()]
 
-func complete_level(stars_earned: int):
-	level_completed.emit(current_level, stars_earned)
-	if current_level < max_levels:
-		current_level += 1
+func get_difficulty_for_level(level: int) -> float:
+	return 1.0 + (level - 1) * 0.15
 
-func fail_level():
-	level_failed.emit(current_level)
+func get_villain_types_for_level(level: int) -> Array[String]:
+	var types = ["basic"]
+	if level >= 3:
+		types.append("fast")
+	if level >= 5:
+		types.append("heavy")
+	if level >= 8:
+		types.append("flying")
+	return types
+
+func load_level(level_number: int):
+	if level_number > max_levels:
+		# Game completed!
+		game_completed()
+		return
+	
+	current_level = level_number
+	var data = level_data[level_number]
+	
+	# Update level requirements
+	level_coins_required = data.coins_required
+	level_distance_required = data.distance_required
+	difficulty_multiplier = data.difficulty
+	
+	# Clear existing level
+	clear_level()
+	
+	# Generate new level
+	generate_level_track(data)
+	spawn_villains(data)
+	spawn_collectibles(data)
+	
+	print("Loaded %s - Difficulty: %.1f" % [data.name, data.difficulty])
+
+func clear_level():
+	# Clear existing track elements
+	for child in get_tree().get_nodes_in_group("track_elements"):
+		child.queue_free()
+	
+	# Clear existing villains
+	for child in get_tree().get_nodes_in_group("villains"):
+		child.queue_free()
+	
+	# Clear existing collectibles
+	for child in get_tree().get_nodes_in_group("collectibles"):
+		child.queue_free()
+
+func generate_level_track(data: Dictionary):
+	var track_manager = get_node_or_null("../TrackManager")
+	if track_manager:
+		track_manager.generate_track_with_theme(data.theme, data.track_complexity)
+
+func spawn_villains(data: Dictionary):
+	for i in range(data.villain_count):
+		var villain_type = data.villain_types[randi() % data.villain_types.size()]
+		var villain = preload("res://scenes/Villain.tscn").instantiate()
+		villain.villain_type = villain_type
+		villain.global_position = Vector2(300 + i * 200, 200 + randi() % 200)
+		get_parent().add_child(villain)
+
+func spawn_collectibles(data: Dictionary):
+	var track_manager = get_node_or_null("../TrackManager")
+	if track_manager:
+		track_manager.spawn_coins_for_level(data.coins_required / 10)
+		track_manager.spawn_power_ups_for_level(data.power_up_count)
+
+func check_level_completion(player_coins: int, player_distance: float) -> bool:
+	return player_coins >= level_coins_required and player_distance >= level_distance_required
+
+func calculate_stars(player_coins: int, player_distance: float, player_health: float) -> int:
+	var stars = 1
+	
+	# Star 2: Collect extra coins
+	if player_coins >= level_coins_required * 1.5:
+		stars += 1
+	
+	# Star 3: Complete with high health
+	if player_health >= 70:
+		stars += 1
+	
+	return min(stars, 3)
+
+func complete_level(player_coins: int, player_distance: float, player_health: float):
+	var stars = calculate_stars(player_coins, player_distance, player_health)
+	level_completed.emit(current_level, stars)
+	
+	# Save progress
+	var game_manager = get_node_or_null("../GameManager")
+	if game_manager:
+		game_manager.complete_level(stars, player_coins)
+
+func game_completed():
+	print("🎉 Congratulations! You've completed all %d levels!" % max_levels)
+	# Show victory screen
+	get_tree().change_scene_to_file("res://scenes/VictoryScreen.tscn")
 
 func restart_level():
-	# Reset current level
-	pass
-
-func get_villain_types_for_level():
-	var available_types = ["basic"]
-	if current_level >= 3:
-		available_types.append("fast")
-	if current_level >= 5:
-		available_types.append("heavy")
-	if current_level >= 8:
-		available_types.append("flying")
-	return available_types
+	load_level(current_level)

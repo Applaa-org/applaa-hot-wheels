@@ -11,7 +11,7 @@
       "width": 1280,
       "height": 720,
       "resizable": true,
-      "fullscreen": false
+      "fullscreen": true
     },
     "physics": {
       "enabled": true,
@@ -19,32 +19,26 @@
     },
     "rendering": {
       "anti_aliasing": true
-    }
-  },
-  "player": {
-    "car_types":
-<applaa-write path="godot-project/game_spec.json" description="Updated game specification with all new features">
-{
-  "game": {
-    "name": "Hot Wheels: Turbo Stunt Racers",
-    "type": "2D",
-    "description": "A physics-based 2D racing-stunt game inspired by Hot Wheels: Race Off. Features toy cars, loops, ramps, nitro boosts, flying mechanics, villains, and responsive controls for both mobile and desktop platforms.",
-    "genre": "racing",
-    "version": "2.0.0"
-  },
-  "settings": {
-    "window": {
-      "width": 1280,
-      "height": 720,
-      "resizable": true,
-      "fullscreen": false
     },
-    "physics": {
-      "enabled": true,
-      "gravity": 980.0
-    },
-    "rendering": {
-      "anti_aliasing": true
+    "difficulty": {
+      "easy": {
+        "enemy_speed": 0.7,
+        "enemy_damage": 0.5,
+        "required_coins": 0.8,
+        "player_health": 150
+      },
+      "normal": {
+        "enemy_speed": 1.0,
+        "enemy_damage": 1.0,
+        "required_coins": 1.0,
+        "player_health": 100
+      },
+      "hard": {
+        "enemy_speed": 1.5,
+        "enemy_damage": 1.5,
+        "required_coins": 1.3,
+        "player_health": 75
+      }
     }
   },
   "player": {
@@ -117,7 +111,17 @@
     "total_levels": 12,
     "difficulty_progression": true,
     "star_ratings": true,
-    "unlock_system": true
+    "unlock_system": true,
+    "themes": [
+      "city",
+      "desert",
+      "volcano",
+      "ocean",
+      "neon",
+      "ice",
+      "jungle",
+      "space"
+    ]
   },
   "ui": {
     "theme": "toy_style",

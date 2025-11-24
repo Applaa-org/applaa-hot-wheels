@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://villain_scene"]
+[gd_scene load_steps=4 format=3 uid="uid://villain_scene"]
 
 [ext_resource type="Script" path="res://scripts/Villain.gd" id="1_villain_script"]
 
@@ -8,16 +8,14 @@ size = Vector2(50, 25)
 [sub_resource type="AnimationLibrary" id="villain_anim"]
 resource_name = "villain_anim"
 data = {
-"hit_flash": SubResource("Animation_1_villain_hit_flash"),
-"patrol": SubResource("Animation_2_villain_patrol")
+"defeat": SubResource("Animation_1_villain_defeat"),
+"idle": SubResource("Animation_2_villain_idle")
 }
-
-[sub_resource type="GPUParticles2D" id="defeat_particles"]
 
 [node name="Villain" type="CharacterBody2D"]
 script = ExtResource("1_villain_script")
-collision_layer = 8
-collision_mask = 1
+collision_layer = 16
+collision_mask = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.5, 0, 0.5, 1)
@@ -31,11 +29,6 @@ libraries = {
 "": SubResource("villain_anim")
 }
 
-[node name="DefeatParticles" type="GPUParticles2D" parent="."]
-emitting = false
-amount = 20
-process_material = SubResource("defeat_particles")
+[node name="HitSound" type="AudioStreamPlayer2D" parent="."]
 
-[node name="HitFlash" type="AnimationPlayer" parent="."]
-
-[node name="DefeatSound" type="AudioStreamPlayer2D" parent="."]
+[node name="EngineSound" type="AudioStreamPlayer2D" parent="."]

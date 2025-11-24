@@ -5,34 +5,47 @@ class_name Villain
 @export var speed: float = 200.0
 @export var health: float = 50.0
 @export var damage: float = 20.0
+@export var patrol_range: float = 300.0
 
 var player: PlayerCar
+var patrol_start_position: Vector2
 var patrol_direction: int = 1
 var attack_cooldown: float = 0.0
 var is_chasing: bool = false
-var detection_range: float = 300.0
+var detection_range: float = 400.0
 
-var villain_properties = {
-	"basic": {"speed": 200.0, "health": 50.0, "damage": 20.0, "color": Color.MAGENTA, "detection": 300.0},
-	"fast": {"speed": 350.0, "health": 30.0, "damage": 15.0, "color": Color.HOT_PINK, "detection": 400.0},
-	"heavy": {"speed": 150.0, "health": 100.0, "damage": 35.0, "color": Color.DARK_RED, "detection": 250.0},
-	"flying": {"speed": 250.0, "health": 40.0, "damage": 25.0, "color": Color.BLUE, "detection": 350.0}
+# Villain properties based on type
+var villain_colors = {
+	"basic": Color.PURPLE,
+	"fast": Color.MAGENTA,
+	"heavy": Color.DARK_RED,
+	"flying": Color.BLUE
+}
+
+var villain_stats = {
+	"basic": {"speed": 200, "health": 50, "damage": 20, "detection": 400},
+	"fast": {"speed": 350, "health": 30, "damage": 15, "detection": 500},
+	"heavy": {"speed": 150, "health": 100, "damage": 35, "detection": 300},
+	"flying": {"speed": 250, "health": 40, "damage": 25, "detection": 450}
 }
 
 func _ready():
-	# Set villain properties based on type
-	var props = villain_properties.get(villain_type, villain_properties["basic"])
-	speed = props.speed
-	health = props.health
-	damage = props.damage
-	$Sprite2D.modulate = props.color
-	detection_range = props.detection
+	# Set villain appearance based on type
+	$Sprite2D.modulate = villain_colors.get(villain_type, Color.PURPLE)
 	
+	# Apply stats based on type
+	var stats = villain_stats.get(villain_type, villain_stats["basic"])
+	speed = stats.speed
+	health = stats.health
+	damage = stats.damage
+	detection_range = stats.detection
+	
+	patrol_start_position = global_position
 	add_to_group("villains")
-	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta):
 	if not player:
+		player = get_tree().get_first_node_in_group("player")
 		return
 	
 	# Update attack cooldown
@@ -42,41 +55,68 @@ func _physics_process(delta):
 	# Calculate distance to player
 	var distance_to_player = global_position.distance_to(player.global_position)
 	
+	# AI behavior
 	if distance_to_player < detection_range:
 		is_chasing = true
-		# Chase player
-		var direction = (player.global_position - global_position).normalized()
-		velocity = direction * speed
-		
-		# Special behavior for flying villains
-		if villain_type == "flying":
-			velocity.y += sin(Time.get_time_dict_from_system()["hour"] * 0.003) * 100
+		chase_player(delta)
 	else:
 		is_chasing = false
-		# Patrol behavior
-		velocity.x = speed * patrol_direction
-		velocity.y = 0
-		
-		# Change direction at boundaries
-		if global_position.x > 1000 or global_position.x < 100:
-			patrol_direction *= -1
+		patrol(delta)
+	
+	# Special behavior for flying villains
+	if villain_type == "flying":
+		velocity.y = sin(Time.get_time_dict_from_system().get("seconds") * 2) * 100
 	
 	move_and_slide()
+
+func chase_player(delta):
+	var direction = (player.global_position - global_position).normalized()
+	velocity = direction * speed
 	
-	# Check collision with player
-	if attack_cooldown <= 0:
-		var bodies = get_overlapping_bodies()
-		for body in bodies:
-			if body is PlayerCar:
-				body.take_damage(damage)
-				attack_cooldown = 2.0
+	# Attack if close enough
+	if global_position.distance_to(player.global_position) < 50 and attack_cooldown <= 0:
+		attack_player()
+
+func patrol(delta):
+	# Move back and forth
+	if abs(global_position.x - patrol_start_position.x) > patrol_range:
+		patrol_direction *= -1
+	
+	velocity.x = speed * patrol_direction
+	velocity.y = 0
+
+func attack_player():
+	if player and not player.invincible_active and not player.shield_active:
+		player.take_damage(damage)
+		attack_cooldown = 2.0
+		
+		# Knockback
+		var knockback_direction = (player.global_position - global_position).normalized()
+		player.velocity += knockback_direction * 300
 
 func take_damage(amount: float):
 	health -= amount
-	$HitFlash.play("hit_flash")
+	$HitSound.play()
+	
+	# Flash effect
+	$Sprite2D.modulate = Color.WHITE
+	await get_tree().create_timer(0.1).timeout
+	$Sprite2D.modulate = villain_colors.get(villain_type, Color.PURPLE)
+	
 	if health <= 0:
-		# Villain defeated
-		$DefeatSound.play()
-		$DefeatParticles.emitting = true
-		await get_tree().create_timer(0.5).timeout
-		queue_free()
+		defeat()
+
+func defeat():
+	# Drop coins or power-ups
+	if randf() < 0.7:
+		drop_coin()
+	
+	# Play defeat animation
+	$AnimationPlayer.play("defeat")
+	await $AnimationPlayer.animation_finished
+	queue_free()
+
+func drop_coin():
+	var coin = preload("res://scenes/Coin.tscn").instantiate()
+	get_parent().add_child(coin)
+	coin.global_position = global_position
