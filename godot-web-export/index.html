@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Hot Wheels: Turbo Stunt Racers</title>
+    <title>Hot Wheels: Turbo Stunt Racers - Enhanced Edition</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <style>
@@ -15,8 +15,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #ff6b35 0%, #f7931e
- 50%, #ff8800 100%);
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff8800 100%);
             font-family: 'Arial Black', sans-serif;
             color: #ffffff;
             overflow: hidden;
@@ -108,6 +107,9 @@
         .accel-btn {
             background: linear-gradient(145deg, #00ff00, #00cc00);
         }
+        .jump-btn {
+            background: linear-gradient(145deg, #0088ff, #0066cc);
+        }
         @media (max-width: 768px) {
             .mobile-controls {
                 display: flex;
@@ -164,37 +166,57 @@
         .start-btn:active {
             transform: scale(0.95);
         }
+        .fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #ff8800;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
     <div id="gameContainer">
         <h1>🏁 HOT WHEELS: TURBO STUNT RACERS 🏁</h1>
-        <div class="info">Physics-based toy car racing with loops, ramps, and nitro boosts!</div>
+        <div class="info">Enhanced Edition with Flying, Villains & 12 Levels!</div>
         <canvas id="gameCanvas" width="800" height="600"></canvas>
         
         <div class="hud">
+            <div class="hud-item">LEVEL: <span id="level">1</span></div>
             <div class="hud-item">SPEED: <span id="speed">0</span> mph</div>
             <div class="hud-item">NITRO: <span id="nitro">100</span>%</div>
+            <div class="hud-item">FLY: <span id="fly">100</span>%</div>
+            <div class="hud-item">HEALTH: <span id="health">100</span>%</div>
             <div class="hud-item">COINS: <span id="coins">0</span></div>
+            <div class="hud-item">STARS: <span id="stars">0</span></div>
             <div class="hud-item">DIST: <span id="distance">0</span>m</div>
         </div>
         
         <div class="mobile-controls">
             <button class="mobile-btn" id="tiltLeftBtn">←</button>
             <button class="mobile-btn" id="tiltRightBtn">→</button>
+            <button class="mobile-btn jump-btn" id="jumpBtn">J</button>
             <button class="mobile-btn accel-btn" id="accelBtn">↑</button>
             <button class="mobile-btn brake-btn" id="brakeBtn">↓</button>
             <button class="mobile-btn nitro-btn" id="nitroBtn">N</button>
         </div>
         
         <div class="controls">
-            🎮 DESKTOP: Arrow Keys to move/tilt | SPACE for Nitro<br>
-            📱 MOBILE: Use on-screen buttons
+            🎮 DESKTOP: Arrow Keys to move/tilt | W to Jump/Fly | SPACE for Nitro<br>
+            📱 MOBILE: Use on-screen buttons | F for Fullscreen
         </div>
+        
+        <button class="fullscreen-btn" id="fullscreenBtn">FULLSCREEN</button>
         
         <div id="startScreen" class="start-screen">
             <div class="start-title">🏁 HOT WHEELS 🏁</div>
             <div class="start-title" style="font-size: clamp(20px, 5vw, 36px);">TURBO STUNT RACERS</div>
+            <div class="start-title" style="font-size: clamp(16px, 3vw, 24px);">ENHANCED EDITION</div>
             <button class="start-btn" id="startBtn">START RACING!</button>
         </div>
     </div>
@@ -204,6 +226,7 @@
         const ctx = canvas.getContext('2d');
         const startScreen = document.getElementById('startScreen');
         const startBtn = document.getElementById('startBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
         
         // Responsive canvas sizing
         function resizeCanvas() {
@@ -226,13 +249,24 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
         
+        // Fullscreen functionality
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                fullscreenBtn.textContent = 'EXIT FULLSCREEN';
+            } else {
+                document.exitFullscreen();
+                fullscreenBtn.textContent = 'FULLSCREEN';
+            }
+        });
+        
         // Game state
         let gameStarted = false;
-        let score = 0;
+        let currentLevel = 1;
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         
-        // Player car (matching Player.gd)
+        // Player car (enhanced with flying)
         let player = {
             x: 100,
             y: canvasHeight - 200,
@@ -242,21 +276,29 @@
             velocityY: 0,
             speed: 7.5,
             jumpPower: -12,
+            flyPower: -18,
             onGround: false,
+            isFlying: false,
             health: 100,
             maxHealth: 100,
             color: '#ff4444',
             rotation: 0,
             nitroAmount: 100,
+            flyEnergy: 100,
             coins: 0,
+            stars: 0,
             distance: 0,
             isNitroActive: false,
             shieldActive: false,
             magnetActive: false,
-            doubleCoinsActive: false
+            doubleCoinsActive: false,
+            invincibleActive: false
         };
         
-        // Track elements (matching TrackManager.gd)
+        // Villains array
+        let villains = [];
+        
+        // Track elements (enhanced)
         let platforms = [
             {x: 0, y: canvasHeight - 50, width: canvasWidth, height: 50, color: '#333333', type: 'ground'},
             {x: 200, y: canvasHeight - 150, width: 100, height: 20, color: '#666666', type: 'platform'},
@@ -268,12 +310,14 @@
             {x: 1300, y: canvasHeight - 450, width: 100, height: 20, color: '#666666', type: 'moving'}
         ];
         
-        // Collectibles
+        // Collectibles (enhanced)
         let coins = [];
+        let stars = [];
+        let gems = [];
         let powerUps = [];
         
-        // Generate coins
-        for (let i = 0; i < 20; i++) {
+        // Generate collectibles
+        for (let i = 0; i < 25; i++) {
             coins.push({
                 x: 150 + i * 80,
                 y: canvasHeight - 200 - Math.sin(i) * 100,
@@ -283,17 +327,68 @@
             });
         }
         
-        // Generate power-ups
-        const powerUpTypes = ['nitro', 'shield', 'magnet', 'double_coins'];
+        // Generate stars
         for (let i = 0; i < 8; i++) {
-            powerUps.push({
+            stars.push({
                 x: 200 + i * 150,
+                y: canvasHeight - 300 - Math.random() * 150,
+                radius: 20,
+                collected: false,
+                value: 50
+            });
+        }
+        
+        // Generate gems
+        for (let i = 0; i < 5; i++) {
+            gems.push({
+                x: 
+                x: 300 + i * 200,
+                y: canvasHeight - 350 - Math.random() * 100,
+                radius: 18,
+                collected: false,
+                value: 100
+            });
+        }
+        
+        // Generate power-ups (enhanced)
+        const powerUpTypes = ['nitro', 'shield', 'magnet', 'double_coins', 'invincibility', 'super_jump', 'turbo_wheels'];
+        for (let i = 0; i < 10; i++) {
+            powerUps.push({
+                x: 200 + i * 120,
                 y: canvasHeight - 300 - Math.random() * 200,
                 type: powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)],
                 radius: 20,
                 collected: false
             });
         }
+        
+        // Generate villains based on level
+        function generateVillains() {
+            villains = [];
+            const villainCount = Math.min(2 + currentLevel, 8);
+            const villainTypes = ['basic', 'fast', 'heavy', 'flying'];
+            
+            for (let i = 0; i < villainCount; i++) {
+                const type = villainTypes[Math.floor(Math.random() * Math.min(currentLevel, 4))];
+                villains.push({
+                    x: 300 + i * 150,
+                    y: canvasHeight - 250 - Math.random() * 100,
+                    width: 50,
+                    height: 25,
+                    velocityX: (Math.random() - 0.5) * 3,
+                    velocityY: 0,
+                    speed: type === 'fast' ? 4 : type === 'heavy' ? 1.5 : 2.5,
+                    health: type === 'heavy' ? 75 : 50,
+                    damage: type === 'heavy' ? 30 : 20,
+                    type: type,
+                    color: type === 'basic' ? '#8B008B' : type === 'fast' ? '#FF1493' : type === 'heavy' ? '#8B0000' : '#000080',
+                    patrolDirection: 1,
+                    attackCooldown: 0
+                });
+            }
+        }
+        
+        generateVillains();
         
         // Input handling
         let keys = {};
@@ -302,13 +397,23 @@
             tiltRight: false,
             accelerate: false,
             brake: false,
-            nitro: false
+            nitro: false,
+            jump: false
         };
         
         // Keyboard controls
         document.addEventListener('keydown', (e) => {
             keys[e.key.toLowerCase()] = true;
             if (e.key === ' ') e.preventDefault();
+            if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                    fullscreenBtn.textContent = 'EXIT FULLSCREEN';
+                } else {
+                    document.exitFullscreen();
+                    fullscreenBtn.textContent = 'FULLSCREEN';
+                }
+            }
         });
         
         document.addEventListener('keyup', (e) => {
@@ -326,6 +431,8 @@
         document.getElementById('brakeBtn').addEventListener('touchend', () => touchControls.brake = false);
         document.getElementById('nitroBtn').addEventListener('touchstart', () => touchControls.nitro = true);
         document.getElementById('nitroBtn').addEventListener('touchend', () => touchControls.nitro = false);
+        document.getElementById('jumpBtn').addEventListener('touchstart', () => touchControls.jump = true);
+        document.getElementById('jumpBtn').addEventListener('touchend', () => touchControls.jump = false);
         
         // Mouse controls for desktop testing
         document.getElementById('tiltLeftBtn').addEventListener('mousedown', () => touchControls.tiltLeft = true);
@@ -338,6 +445,8 @@
         document.getElementById('brakeBtn').addEventListener('mouseup', () => touchControls.brake = false);
         document.getElementById('nitroBtn').addEventListener('mousedown', () => touchControls.nitro = true);
         document.getElementById('nitroBtn').addEventListener('mouseup', () => touchControls.nitro = false);
+        document.getElementById('jumpBtn').addEventListener('mousedown', () => touchControls.jump = true);
+        document.getElementById('jumpBtn').addEventListener('mouseup', () => touchControls.jump = false);
         
         // Start button
         startBtn.addEventListener('click', () => {
@@ -367,6 +476,46 @@
             return (dx * dx + dy * dy <= (circle.radius * circle.radius));
         }
         
+        function updateVillains() {
+            for (let villain of villains) {
+                // Update attack cooldown
+                if (villain.attackCooldown > 0) {
+                    villain.attackCooldown -= 0.016;
+                }
+                
+                // AI behavior based on type
+                const distanceToPlayer = Math.hypot(villain.x - player.x, villain.y - player.y);
+                
+                if (distanceToPlayer < 300) {
+                    // Chase player
+                    const direction = (player.x - villain.x) / Math.abs(player.x - villain.x);
+                    villain.velocityX = direction * villain.speed;
+                    
+                    if (villain.type === 'flying') {
+                        villain.velocityY = Math.sin(Date.now() * 0.003) * 2;
+                    }
+                } else {
+                    // Patrol
+                    villain.velocityX = villain.speed * villain.patrolDirection;
+                    if (villain.x > 1000 || villain.x < 100) {
+                        villain.patrolDirection *= -1;
+                    }
+                }
+                
+                // Update position
+                villain.x += villain.velocityX;
+                villain.y += villain.velocityY;
+                
+                // Check collision with player
+                if (checkCollision(player, villain) && villain.attackCooldown <= 0) {
+                    if (!player.invincibleActive && !player.shieldActive) {
+                        player.health -= villain.damage;
+                        villain.attackCooldown = 2;
+                    }
+                }
+            }
+        }
+        
         function update() {
             if (!gameStarted) return;
             
@@ -376,8 +525,9 @@
             const accelerate = keys['arrowup'] || keys['w'] || touchControls.accelerate;
             const brake = keys['arrowdown'] || keys['s'] || touchControls.brake;
             const nitro = keys[' '] || touchControls.nitro;
+            const jump = keys['w'] || touchControls.jump;
             
-            // Player movement (matching Player.gd physics)
+            // Player movement (enhanced physics)
             if (accelerate) {
                 player.velocityX = Math.min(player.velocityX + player.speed * 0.3, player.speed * 2);
             } else if (brake) {
@@ -388,11 +538,23 @@
             
             // Handle rotation/tilt
             if (tiltLeft) {
-                player.rotation = Math.max(player.rotation - 0.1, -0.5);
+                player.rotation = Math.max(player.rotation - 0.1, -0.8);
             } else if (tiltRight) {
-                player.rotation = Math.min(player.rotation + 0.1, 0.5);
+                player.rotation = Math.min(player.rotation + 0.1, 0.8);
             } else {
                 player.rotation *= 0.9;
+            }
+            
+            // Handle jump and flying
+            if (jump && player.onGround) {
+                player.velocityY = player.jumpPower;
+                player.onGround = false;
+            } else if (jump && !player.onGround && player.flyEnergy > 30) {
+                player.isFlying = true;
+                player.velocityY = player.flyPower;
+                player.flyEnergy -= 2;
+            } else {
+                player.isFlying = false;
             }
             
             // Handle nitro
@@ -405,8 +567,16 @@
                 player.nitroAmount = Math.min(100, player.nitroAmount + 0.5);
             }
             
-            // Apply gravity
-            player.velocityY += 0.6;
+            // Apply gravity (reduced when flying)
+            if (!player.onGround) {
+                if (player.isFlying) {
+                    player.velocityY += 0.3; // Reduced gravity when flying
+                } else {
+                    player.velocityY += 0.6; // Normal gravity
+                }
+            } else {
+                player.flyEnergy = Math.min(100, player.flyEnergy + 0.5);
+            }
             
             // Update position
             player.x += player.velocityX;
@@ -455,6 +625,9 @@
                 player.health -= 20;
             }
             
+            // Update villains
+            updateVillains();
+            
             // Coin collection
             for (let coin of coins) {
                 if (!coin.collected && checkCircleRectCollision(coin, player)) {
@@ -462,6 +635,23 @@
                     let coinValue = coin.value;
                     if (player.doubleCoinsActive) coinValue *= 2;
                     player.coins += coinValue;
+                }
+            }
+            
+            // Star collection
+            for (let star of stars) {
+                if (!star.collected && checkCircleRectCollision(star, player)) {
+                    star.collected = true;
+                    player.stars += 1;
+                    player.coins += 50;
+                }
+            }
+            
+            // Gem collection
+            for (let gem of gems) {
+                if (!gem.collected && checkCircleRectCollision(gem, player)) {
+                    gem.collected = true;
+                    player.coins += 100;
                 }
             }
             
@@ -485,6 +675,18 @@
                             player.doubleCoinsActive = true;
                             setTimeout(() => player.doubleCoinsActive = false, 10000);
                             break;
+                        case 'invincibility':
+                            player.invincibleActive = true;
+                            setTimeout(() => player.invincibleActive = false, 7000);
+                            break;
+                        case 'super_jump':
+                            player.jumpPower = -18;
+                            setTimeout(() => player.jumpPower = -12, 12000);
+                            break;
+                        case 'turbo_wheels':
+                            player.speed = 10;
+                            setTimeout(() => player.speed = 7.5, 15000);
+                            break;
                     }
                 }
             }
@@ -503,10 +705,27 @@
                 }
             }
             
+            // Check level completion
+            if (player.coins >= 100 + currentLevel * 50 && player.distance >= 500 + currentLevel * 200) {
+                currentLevel++;
+                if (currentLevel <= 12) {
+                    // Reset for next level
+                    player.x = 100;
+                    player.y = canvasHeight - 200;
+                    player.velocityX = 0;
+                    player.velocityY = 0;
+                    generateVillains();
+                }
+            }
+            
             // Update HUD
+            document.getElementById('level').textContent = currentLevel;
             document.getElementById('speed').textContent = Math.abs(Math.round(player.velocityX * 20));
             document.getElementById('nitro').textContent = Math.round(player.nitroAmount);
+            document.getElementById('fly').textContent = Math.round(player.flyEnergy);
+            document.getElementById('health').textContent = Math.round(player.health);
             document.getElementById('coins').textContent = player.coins;
+            document.getElementById('stars').textContent = player.stars;
             document.getElementById('distance').textContent = Math.round(player.distance);
         }
         
@@ -553,6 +772,37 @@
                 }
             }
             
+            // Draw stars
+            for (let star of stars) {
+                if (!star.collected) {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.strokeStyle = '#ffaa00';
+                    ctx.lineWidth = 2;
+                    drawStar(ctx, star.x, star.y, 5, star.radius, star.radius / 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+            
+            // Draw gems
+            for (let gem of gems) {
+                if (!gem.collected) {
+                    ctx.fillStyle = '#8B00FF';
+                    ctx.strokeStyle = '#FF00FF';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(gem.x, gem.y, gem.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Gem shine
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(gem.x - 5, gem.y - 5, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
             // Draw power-ups
             for (let powerUp of powerUps) {
                 if (!powerUp.collected) {
@@ -560,7 +810,10 @@
                         nitro: '#ff8800',
                         shield: '#00ffff',
                         magnet: '#ff00ff',
-                        double_coins: '#ffff00'
+                        double_coins: '#ffff00',
+                        invincibility: '#ffffff',
+                        super_jump: '#00ff00',
+                        turbo_wheels: '#ff0000'
                     };
                     ctx.fillStyle = colors[powerUp.type];
                     ctx.strokeStyle = '#ffffff';
@@ -572,17 +825,38 @@
                     
                     // Power-up icon
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = '16px Arial';
+                    ctx.font = '12px Arial';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     const icons = {
                         nitro: 'N',
                         shield: 'S',
                         magnet: 'M',
-                        double_coins: '2X'
+                        double_coins: '2X',
+                        invincibility: 'I',
+                        super_jump: 'SJ',
+                        turbo_wheels: 'TW'
                     };
                     ctx.fillText(icons[powerUp.type], powerUp.x, powerUp.y);
                 }
+            }
+            
+            // Draw villains
+            for (let villain of villains) {
+                ctx.fillStyle = villain.color;
+                ctx.fillRect(villain.x, villain.y, villain.width, villain.height);
+                
+                // Villain details
+                ctx.fillStyle = '#333333';
+                ctx.fillRect(villain.x + 5, villain.y + 3, 8, 15);
+                ctx.fillRect(villain.x + 20, villain.y + 3, 8, 15);
+                
+                // Wheels
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(villain.x + 3, villain.y - 2, 6, 2);
+                ctx.fillRect(villain.x + 3, villain.y + villain.height, 6, 2);
+                ctx.fillRect(villain.x + villain.width - 9, villain.y - 2, 6, 2);
+                ctx.fillRect(villain.x + villain.width - 9, villain.y + villain.height, 6, 2);
             }
             
             // Draw player car
@@ -630,6 +904,19 @@
                 ctx.globalAlpha = 1.0;
             }
             
+            // Draw fly effect
+            if (player.isFlying) {
+                ctx.strokeStyle = '#0088ff';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(player.x + player.width/2, player.y + player.height/2, 20 + i * 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1.0;
+            }
+            
             // Draw shield
             if (player.shieldActive) {
                 ctx.strokeStyle = '#00ffff';
@@ -651,6 +938,42 @@
                 ctx.stroke();
                 ctx.globalAlpha = 1.0;
             }
+            
+            // Draw invincibility
+            if (player.invincibleActive) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.globalAlpha = 0.7;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, 50, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+        
+        function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+                
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
         }
         
         function gameLoop() {
@@ -662,7 +985,7 @@
         // Start game loop
         gameLoop();
         
-        console.log('🏁 Hot Wheels: Turbo Stunt Racers loaded successfully!');
+        console.log('🏁 Hot Wheels: Turbo Stunt Racers Enhanced Edition loaded successfully!');
     </script>
 </body>
 </html>

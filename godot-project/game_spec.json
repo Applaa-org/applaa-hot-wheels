@@ -2,9 +2,9 @@
   "game": {
     "name": "Hot Wheels: Turbo Stunt Racers",
     "type": "2D",
-    "description": "A physics-based 2D racing-stunt game inspired by Hot Wheels: Race Off. Features toy cars, loops, ramps, nitro boosts, and responsive controls for both mobile and desktop platforms.",
+    "description": "A physics-based 2D racing-stunt game inspired by Hot Wheels: Race Off. Features toy cars, loops, ramps, nitro boosts, flying mechanics, villains, and responsive controls for both mobile and desktop platforms.",
     "genre": "racing",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "settings": {
     "window": {
@@ -33,7 +33,9 @@
     "max_speed": 600.0,
     "acceleration": 300.0,
     "nitro_boost": 800.0,
-    "health": 100.0
+    "fly_power": 800.0,
+    "health": 100.0,
+    "abilities": ["jump", "fly", "nitro", "shield", "magnet", "invincibility"]
   },
   "gameplay": {
     "controls": {
@@ -42,14 +44,16 @@
         "arrow_right": "tilt_forward", 
         "arrow_up": "accelerate",
         "arrow_down": "brake",
-        "space": "nitro"
+        "space": "nitro",
+        "w": "jump"
       },
       "mobile": {
         "left_button": "tilt_back",
         "right_button": "tilt_forward",
         "accelerate_button": "accelerate",
         "brake_button": "brake",
-        "nitro_button": "nitro"
+        "nitro_button": "nitro",
+        "jump_button": "jump"
       }
     },
     "power_ups": [
@@ -58,7 +62,19 @@
       "magnet",
       "double_coins",
       "super_jump",
-      "turbo_wheels"
+      "turbo_wheels",
+      "invincibility"
+    ],
+    "collectibles": [
+      "coins",
+      "stars",
+      "gems"
+    ],
+    "villains": [
+      "basic",
+      "fast",
+      "heavy",
+      "flying"
     ],
     "track_elements": [
       "loops",
@@ -67,8 +83,15 @@
       "bouncy_bridges",
       "moving_platforms",
       "exploding_crates",
-      "gravity_drops"
+      "gravity_drops",
+      "platforms"
     ]
+  },
+  "levels": {
+    "total_levels": 12,
+    "difficulty_progression": true,
+    "star_ratings": true,
+    "unlock_system": true
   },
   "ui": {
     "theme": "toy_style",
@@ -84,8 +107,14 @@
       "garage",
       "settings",
       "game_hud",
-      "win_screen",
-      "fail_screen"
+      "pause_menu",
+      "level_complete",
+      "game_over"
+    ],
+    "features": [
+      "fullscreen_support",
+      "mobile_controls",
+      "pause_functionality"
     ]
   },
   "progression": {
@@ -94,9 +123,11 @@
     "upgrades": {
       "speed": true,
       "power": true,
-      "grip": true
+      "grip": true,
+      "fly_energy": true
     },
     "daily_missions": true,
-    "star_ratings": true
+    "star_ratings": true,
+    "difficulty_multiplier": 1.15
   }
 }
